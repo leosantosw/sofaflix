@@ -4,7 +4,7 @@ import type { Torrent } from '../api/types'
 import { sourceName } from '../lib/format'
 import { leftToDetailActions } from '../navigation/detailActions'
 import { torrentKey } from '../navigation/focusKeys'
-import { BoltIcon } from './Icons'
+import { InstantIcon } from './InstantIcon'
 import { LanguageBadge } from './LanguageBadge'
 
 interface Props {
@@ -44,13 +44,8 @@ export function TorrentRow({ torrent, title, autoFocus, onSelect }: Props) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-3">
-          <span className="truncate text-xl font-semibold">{[title, torrent.resolution].filter(Boolean).join(' ')}</span>
-          {torrent.cached === true && (
-            <span className="flex shrink-0 items-center gap-1.5 rounded-md bg-brand px-2 py-0.5 text-lg font-bold text-zinc-700">
-              <BoltIcon className="h-5 w-5" />
-              Instantâneo
-            </span>
-          )}
+          <span className="truncate text-xl font-semibold">{title}</span>
+          {torrent.cached === true && <InstantIcon focused={focused} />}
         </span>
         <span className={`mt-1.5 flex items-center gap-3 text-lg ${muted}`}>
           <span

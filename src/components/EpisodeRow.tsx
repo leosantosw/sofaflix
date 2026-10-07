@@ -3,7 +3,7 @@ import type { Torrent } from '../api/types'
 import { sourceName } from '../lib/format'
 import { leftToDetailActions } from '../navigation/detailActions'
 import { copyKey } from '../navigation/focusKeys'
-import { BoltIcon } from './Icons'
+import { InstantIcon } from './InstantIcon'
 import { LanguageBadge } from './LanguageBadge'
 
 interface ChipProps {
@@ -34,7 +34,7 @@ function CopyChip({ torrent, focusKey, onSelect }: ChipProps) {
       {torrent.size && <span className={focused ? 'text-zinc-600' : 'text-zinc-400'}>{torrent.size}</span>}
       <LanguageBadge language={torrent.language} focused={focused} />
       <span className="text-base font-medium text-zinc-500">{sourceName(torrent.source)}</span>
-      {torrent.cached === true && <BoltIcon className={`h-5 w-5 ${focused ? 'text-emerald-700' : 'text-brand'}`} />}
+      {torrent.cached === true && <InstantIcon focused={focused} className="h-5 w-5" />}
     </button>
   )
 }
