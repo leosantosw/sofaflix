@@ -16,7 +16,7 @@ export function ResumeActions({ entry, autoFocus, onResume, onRestart }: Props) 
   return (
     <>
       <ResumeButton entry={entry} autoFocus={autoFocus} onPress={onResume} />
-      <ActionButton focusKey={RESTART_KEY} icon={<RestartIcon className="h-7 w-7" />} label="Assistir desde o início" onPress={onRestart} />
+      {!entry.upNext && <ActionButton focusKey={RESTART_KEY} icon={<RestartIcon className="h-7 w-7" />} label="Assistir desde o início" onPress={onRestart} />}
     </>
   )
 }

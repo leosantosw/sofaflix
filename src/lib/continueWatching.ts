@@ -1,4 +1,6 @@
 import type { Kind } from '../api/types'
+import type { EpisodeRef } from './episodes'
+import { episodeLabel } from './format'
 
 const STORAGE_KEY = 'tracker-indexer:continue'
 const MAX_ENTRIES = 30
@@ -17,12 +19,14 @@ export interface ResumeTarget {
   season: number | null
   episode: number | null
   label: string | null
+  next?: EpisodeRef | null
 }
 
 export interface ResumeEntry extends ResumeTarget {
   position: number
   duration: number
   at: number
+  upNext?: boolean
 }
 
 type Entries = Record<string, ResumeEntry>
@@ -52,7 +56,19 @@ function write(entries: Entries) {
   }
 }
 
-const unfinished = (entry: ResumeEntry | undefined) => (entry && !isFinished(entry.kind, entry.position, entry.duration) ? entry : null)
+const unfinished = (entry: ResumeEntry | undefined) =>
+  entry && (entry.upNext || !isFinished(entry.kind, entry.position, entry.duration)) ? entry : null
+
+const upNextEntry = (target: ResumeTarget, next: EpisodeRef): ResumeEntry => ({
+  ...target,
+  ...next,
+  label: episodeLabel(next.season, next.episode) || null,
+  next: null,
+  position: 0,
+  duration: 0,
+  at: Date.now(),
+  upNext: true,
+})
 
 export const resumeOf = (kind: Kind, workId: number): ResumeEntry | null => unfinished(read()[keyOf(kind, workId)])
 
@@ -66,8 +82,10 @@ export function saveProgress(target: ResumeTarget, position: number, duration: n
   const entries = read()
   const key = keyOf(target.kind, target.workId)
 
-  if (isFinished(target.kind, position, duration)) delete entries[key]
-  else if (position >= MIN_POSITION_S) entries[key] = { ...target, position, duration, at: Date.now() }
+  if (isFinished(target.kind, position, duration)) {
+    if (target.next) entries[key] = upNextEntry(target, target.next)
+    else delete entries[key]
+  } else if (position >= MIN_POSITION_S) entries[key] = { ...target, position, duration, at: Date.now() }
   else return
 
   write(entries)
@@ -79,4 +97,4 @@ export function forgetProgress(kind: Kind, workId: number) {
   write(entries)
 }
 
-export const progressOf = (entry: ResumeEntry) => Math.min(1, entry.position / entry.duration)
+export const progressOf = (entry: ResumeEntry) => (entry.duration > 0 ? Math.min(1, entry.position / entry.duration) : 0)

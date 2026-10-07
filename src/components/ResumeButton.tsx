@@ -17,15 +17,17 @@ interface Props {
 }
 
 export function ResumeButton({ entry, autoFocus, onPress }: Props) {
-  const detail = [entry.kind === 'series' ? entry.label : null, `de ${clock(entry.position)}`, remaining(entry)].filter(Boolean).join(' · ')
+  const detail = entry.upNext
+    ? (entry.label ?? undefined)
+    : [entry.kind === 'series' ? entry.label : null, `de ${clock(entry.position)}`, remaining(entry)].filter(Boolean).join(' · ')
 
   return (
     <ActionButton
       focusKey={RESUME_KEY}
       icon={<PlayIcon className="h-7 w-7" />}
-      label="Continuar assistindo"
+      label={entry.upNext ? 'Próximo episódio' : 'Continuar assistindo'}
       detail={detail}
-      progress={progressOf(entry)}
+      progress={entry.upNext ? undefined : progressOf(entry)}
       primary
       autoFocus={autoFocus}
       onPress={onPress}

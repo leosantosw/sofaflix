@@ -1,4 +1,10 @@
-import type { Torrent } from '../api/types'
+import type { Torrent, VideoFile } from '../api/types'
+
+export interface EpisodeRef {
+  hash: string
+  season: number
+  episode: number
+}
 
 export interface Episode {
   episode: number
@@ -46,5 +52,57 @@ const packsOf = (torrents: Torrent[], season: number) =>
 
 export const groupSeasons = (torrents: Torrent[]): Season[] =>
   seasonNumbers(torrents).map((season) => ({ season, packs: packsOf(torrents, season), episodes: episodesOf(torrents, season) }))
+
+function preferredHash(copies: Torrent[], like?: Torrent) {
+  const playable = copies.filter((copy) => copy.infohash)
+  const chosen =
+    (like && playable.find((copy) => copy.language === like.language && copy.resolution === like.resolution)) ??
+    (like && playable.find((copy) => copy.language === like.language)) ??
+    playable[0]
+  return chosen?.infohash ?? null
+}
+
+function nextInSameCopy(current: EpisodeRef, files: VideoFile[]) {
+  const later = files
+    .filter((file) => file.season === null || file.season === current.season)
+    .flatMap((file) => (file.episode !== null && file.episode > current.episode ? [file.episode] : []))
+  return later.length ? { ...current, episode: Math.min(...later) } : null
+}
+
+function laterInSeason(season: Season, after: number, like?: Torrent): EpisodeRef | null {
+  for (const item of season.episodes) {
+    if (item.episode <= after) continue
+    const hash = preferredHash(item.torrents, like)
+    if (hash) return { hash, season: season.season, episode: item.episode }
+  }
+  return null
+}
+
+function firstOfSeason(season: Season, like?: Torrent): EpisodeRef | null {
+  const opening = season.episodes.find((item) => item.episode === 1)
+  const openingHash = opening && preferredHash(opening.torrents, like)
+  if (openingHash) return { hash: openingHash, season: season.season, episode: 1 }
+
+  const packHash = preferredHash(season.packs, like)
+  if (packHash) return { hash: packHash, season: season.season, episode: 1 }
+
+  return laterInSeason(season, 0, like)
+}
+
+export function nextEpisode(seasons: Season[], current: EpisodeRef, files: VideoFile[] = [], like?: Torrent): EpisodeRef | null {
+  const sameCopy = nextInSameCopy(current, files)
+  if (sameCopy) return sameCopy
+
+  const playing = seasons.find((season) => season.season === current.season)
+  const sameSeason = playing && laterInSeason(playing, current.episode, like)
+  if (sameSeason) return sameSeason
+
+  for (const season of seasons) {
+    if (season.season <= current.season) continue
+    const first = firstOfSeason(season, like)
+    if (first) return first
+  }
+  return null
+}
 
 export const isPack = (torrent: Torrent) => torrent.episode === null || torrent.episode === undefined || Boolean(torrent.episodeEnd)

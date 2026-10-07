@@ -10,7 +10,7 @@ import { SideMenu } from '../components/SideMenu'
 import { Spinner } from '../components/Spinner'
 import { HERO_DELAY_MS } from '../config'
 import type { Catalog, Row } from '../hooks/useCatalog'
-import { continueList, progressOf } from '../lib/continueWatching'
+import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
 import { listShift } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
@@ -27,6 +27,11 @@ const LABELS: Record<Kind, { empty: string; single: string }> = {
 
 const CONTINUE_ROW = 'continuar'
 
+function continueBadge(entry: ResumeEntry) {
+  if (entry.kind !== 'series' || !entry.label) return undefined
+  return entry.upNext ? `Próximo ${entry.label}` : entry.label
+}
+
 function continueRow(kind: Kind): Row | null {
   const entries = continueList(kind)
   if (!entries.length) return null
@@ -37,7 +42,7 @@ function continueRow(kind: Kind): Row | null {
     page: 1,
     items: entries.map((entry) => ({ id: entry.workId, title: entry.title, year: null, poster: entry.poster, backdrop: entry.backdrop, logo: entry.logo ?? null, rating: null })),
     extras: Object.fromEntries(
-      entries.map((entry) => [entry.workId, { progress: progressOf(entry), badge: entry.kind === 'series' ? (entry.label ?? undefined) : undefined }]),
+      entries.map((entry) => [entry.workId, { progress: entry.upNext ? undefined : progressOf(entry), badge: continueBadge(entry) }]),
     ),
   }
 }

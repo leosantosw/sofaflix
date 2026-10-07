@@ -4,7 +4,7 @@ import { errorMessage } from '../api/client'
 import type { Category, Kind } from '../api/types'
 
 export interface CardExtra {
-  progress: number
+  progress?: number
   badge?: string
 }
 

@@ -25,7 +25,7 @@ const choosable = (files: VideoFile[] = [], season?: number) => {
   return inSeason.length ? inSeason : known
 }
 
-export function useStream(onReady: (url: string, file?: VideoFile) => void) {
+export function useStream(onReady: (url: string, file?: VideoFile, files?: VideoFile[]) => void) {
   const [state, setState] = useState<StreamState>({ phase: 'idle' })
   const active = useRef<Request | null>(null)
   const run = useRef(0)
@@ -41,7 +41,7 @@ export function useStream(onReady: (url: string, file?: VideoFile) => void) {
       const files = choosable(result.files, request.want.season)
       if (request.pick && files.length > 1) return setState({ phase: 'choosing', files })
       setState({ phase: 'idle' })
-      return readyRef.current(result.url, result.file)
+      return readyRef.current(result.url, result.file, result.files)
     }
     if (result.status === 'downloading') {
       setState({ phase: 'downloading', progress: result.progress, eta: result.eta })

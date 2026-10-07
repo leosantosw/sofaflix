@@ -17,7 +17,7 @@ import { useResumeEntry } from '../hooks/useResumeEntry'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
-import { byAvailability, groupSeasons, type Season } from '../lib/episodes'
+import { byAvailability, groupSeasons, nextEpisode, type Season } from '../lib/episodes'
 import { episodeLabel } from '../lib/format'
 import { useBackHandler } from '../navigation/back'
 import { copyKey, torrentKey } from '../navigation/focusKeys'
@@ -62,11 +62,14 @@ export function SeriesScreen({ id, onPlay }: Props) {
 
   const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? seasons[0]
 
-  const stream = useStream((url, file?: VideoFile) => {
+  const stream = useStream((url, file?: VideoFile, files?: VideoFile[]) => {
     const current = playing.current
     if (!work || !current) return
     const season = present(file?.season) ?? current.season
     const episode = present(file?.episode) ?? current.episode
+    const copy = work.torrents.find((torrent) => torrent.infohash?.toLowerCase() === current.hash.toLowerCase())
+    const next =
+      season !== undefined && episode !== undefined ? nextEpisode(seasons, { hash: current.hash, season, episode }, files, copy) : null
     const parts = [season !== undefined ? `Temporada ${season}` : null, episode !== undefined ? `Episódio ${episode}` : null]
     onPlay(url, {
       title: work.title,
@@ -83,6 +86,7 @@ export function SeriesScreen({ id, onPlay }: Props) {
         season: season ?? null,
         episode: episode ?? null,
         label: episodeLabel(season, episode) || null,
+        next,
       },
     })
   })
