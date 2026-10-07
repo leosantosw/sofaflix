@@ -91,7 +91,7 @@ export function StarIcon({ className = 'h-6 w-6' }: IconProps) {
 export function BoltIcon({ className = 'h-5 w-5' }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M13.5 2.25 4.6 13.1a.75.75 0 0 0 .58 1.23H11l-1.2 7.4a.4.4 0 0 0 .72.3l8.88-10.85a.75.75 0 0 0-.58-1.23H13l1.2-7.4a.4.4 0 0 0-.72-.3z" />
+      <path d="M14.615 1.595a.75.75 0 0 1 .359.852L12.982 9.75h7.268a.75.75 0 0 1 .548 1.262l-10.5 11.25a.75.75 0 0 1-1.272-.71l1.992-7.302H3.75a.75.75 0 0 1-.548-1.262l10.5-11.25a.75.75 0 0 1 .913-.143Z" />
     </svg>
   )
 }
