@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekActive = true, actions }: Props) {
-  const { playing, loading, current, duration, buffered } = state
+  const { playing, loading, cushion, current, duration, buffered } = state
   const paused = !playing && !loading
 
   return (
@@ -25,12 +25,17 @@ export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekA
           paused ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
         }`}
       >
-        <PlayIcon className="ml-2 h-16 w-16" />
+        <PlayIcon className="h-16 w-16" />
       </div>
 
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div className="h-20 w-20 animate-spin rounded-full border-[5px] border-white/15 border-t-brand" />
+          {cushion !== null && (
+            <p className="mt-6 rounded-full bg-zinc-950/60 px-5 py-2 text-xl font-semibold tabular-nums text-zinc-200">
+              Carregando… {Math.round(cushion * 100)}%
+            </p>
+          )}
         </div>
       )}
 

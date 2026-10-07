@@ -51,11 +51,13 @@ export function useAudioTracks(ref: RefObject<HTMLVideoElement | null>, url: str
   const [tracks, setTracks] = useState<AudioTrack[]>([])
   const [autoPicked, setAutoPicked] = useState<AudioTrack | null>(null)
   const preferred = useRef(false)
+  const chosen = useRef<number | null>(null)
 
   useEffect(() => {
     const video = ref.current
     if (!video) return
     preferred.current = false
+    chosen.current = null
     let observed: MediaAudioTrackList | undefined
 
     function refresh() {
@@ -73,10 +75,13 @@ export function useAudioTracks(ref: RefObject<HTMLVideoElement | null>, url: str
         preferred.current = true
         const portuguese = bestPortuguese(current)
         if (portuguese && !portuguese.enabled) {
+          chosen.current = portuguese.index
           enableOnly(list, portuguese.index)
           setAutoPicked(portuguese)
         }
       }
+      const wanted = chosen.current
+      if (wanted !== null && current[wanted] && !current[wanted].enabled) enableOnly(list, wanted)
       setTracks(readTracks(list))
     }
 
@@ -94,6 +99,7 @@ export function useAudioTracks(ref: RefObject<HTMLVideoElement | null>, url: str
     (index: number) => {
       const video = ref.current
       if (!video) return
+      chosen.current = index
       enableOnly(listOf(video), index)
       setTracks(readTracks(listOf(video)))
     },

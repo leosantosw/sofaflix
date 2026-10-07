@@ -15,6 +15,12 @@ export const requestStream = (hash: string, want: Want = {}) =>
 export const streamStatus = (hash: string, want: Want = {}) =>
   request<StreamStatus>(`/api/debrid/torrents/${hash}${query(want)}`)
 
+export async function freshStreamUrl(hash: string, want: Want = {}) {
+  const result = await streamStatus(hash, want)
+  if (result.status !== 'ready') throw new Error('o vídeo deixou de estar pronto no TorBox')
+  return result.url
+}
+
 export const cancelStream = (hash: string) =>
   request<{ removed: boolean }>(`/api/debrid/torrents/${hash}`, { method: 'DELETE' })
 

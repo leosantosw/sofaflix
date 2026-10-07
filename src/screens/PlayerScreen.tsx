@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { freshStreamUrl } from '../api/debrid'
 import { FocusButton } from '../components/FocusButton'
 import { SpeakerIcon } from '../components/Icons'
 import { AudioButton } from '../components/player/AudioButton'
@@ -11,10 +12,30 @@ import { usePlayerKeys, type PlayerKey } from '../hooks/player/usePlayerKeys'
 import { useResumeTracker } from '../hooks/player/useResumeTracker'
 import { useVideo } from '../hooks/player/useVideo'
 import type { ResumeTarget } from '../lib/continueWatching'
+import type { PlaybackFailure } from '../lib/playback'
+import { isWebOS } from '../lib/webos'
 import { useBackHandler } from '../navigation/back'
 
 const SEEK_S = 10
 const JUMP_S = 30
+
+function failureText(failure: PlaybackFailure) {
+  if (failure === 'network') {
+    return {
+      title: 'A conexão caiu',
+      detail: 'Tentamos retomar algumas vezes, mas o vídeo não voltou a carregar. Confira a internet e abra de novo para continuar de onde parou.',
+    }
+  }
+  return {
+    title: 'Não deu para tocar este arquivo',
+    detail: isWebOS()
+      ? 'Sua TV não suporta o formato desta cópia (por exemplo, 4K ou Dolby Vision numa TV Full HD). Tente outra cópia, de preferência 1080p.'
+      : 'No computador, o navegador não toca MKV/HEVC nem áudio AC3. Teste na TV ou tente outra cópia.',
+  }
+}
+
+const refresherFor = (resume?: ResumeTarget) =>
+  resume ? () => freshStreamUrl(resume.hash, { season: resume.season ?? undefined, episode: resume.episode ?? undefined }) : undefined
 
 type Zone = 'seek' | 'audio' | 'menu'
 
@@ -37,7 +58,7 @@ export function PlayerScreen({ url, title, subtitle, resume, startAt, onExit }: 
     saveProgress()
     onExit()
   }, [saveProgress, onExit])
-  const { state, toggle, jump } = useVideo(ref, url, exit, startAt)
+  const { state, toggle, jump } = useVideo(ref, { url, startAt, onEnded: exit, refreshUrl: refresherFor(resume) })
   const audio = useAudioTracks(ref, url)
   const hud = usePlayerHud(state.playing)
   const [zone, setZone] = useState<Zone>('seek')
@@ -79,19 +100,17 @@ export function PlayerScreen({ url, title, subtitle, resume, startAt, onExit }: 
       return
     }
     onSeekKey(key)
-  }, !state.failed)
+  }, !state.failure)
 
   return (
     <div className="relative h-screen overflow-hidden bg-black">
       <video ref={ref} className="h-full w-full object-contain" playsInline />
 
-      {state.failed ? (
+      {state.failure ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black px-20 text-center">
           <p className="text-lg font-semibold uppercase tracking-[0.3em] text-brand">{title}</p>
-          <p className="mt-4 text-4xl font-semibold">Não deu para tocar este arquivo</p>
-          <p className="mt-4 max-w-3xl text-xl leading-relaxed text-zinc-400">
-            No computador, o navegador não toca MKV/HEVC nem áudio AC3; na TV isso costuma funcionar. Se for na TV, tente outra cópia.
-          </p>
+          <p className="mt-4 text-4xl font-semibold">{failureText(state.failure).title}</p>
+          <p className="mt-4 max-w-3xl text-xl leading-relaxed text-zinc-400">{failureText(state.failure).detail}</p>
           <FocusButton autoFocus onPress={exit} className="mt-10">
             Voltar
           </FocusButton>

@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isTrailerEvent, trailerFrameUrl, youtubeId, type TrailerCommand } from '../../lib/trailer'
-import type { PlaybackState } from './useVideo'
+import { INITIAL_PLAYBACK, type PlaybackState } from './useVideo'
 
 const SLOW_AFTER_MS = 10000
 const GIVE_UP_AFTER_MS = 45000
-
-const INITIAL: PlaybackState = { playing: false, loading: true, failed: false, current: 0, duration: 0, buffered: 0 }
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : 'motivo desconhecido')
 
@@ -15,7 +13,7 @@ export function useTrailerBridge(url: string, onEnded: () => void) {
   const playingRef = useRef(false)
   const [videoId] = useState(() => youtubeId(url))
   const [src, setSrc] = useState<string | null>(null)
-  const [state, setState] = useState<PlaybackState>(INITIAL)
+  const [state, setState] = useState<PlaybackState>(INITIAL_PLAYBACK)
   const [error, setError] = useState<string | null>(videoId ? null : 'O link do trailer é inválido.')
   const [slow, setSlow] = useState(false)
 

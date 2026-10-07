@@ -2,6 +2,13 @@ export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000')
 export const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 export const STREAM_POLL_MS = 5000
+
+export const START_BUFFER_S = 15
+export const SEEK_BUFFER_S = 8
+export const STALL_BUFFER_S = 30
+export const BUFFER_IDLE_MS = 4000
+export const STUCK_RELOAD_MS = 20000
+export const RETRY_DELAYS_MS = [2000, 5000, 10000]
 export const HERO_DELAY_MS = 220
 export const KEY_THROTTLE_MS = 90
 
