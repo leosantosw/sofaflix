@@ -34,7 +34,7 @@ function CopyChip({ torrent, focusKey, onSelect }: ChipProps) {
       {torrent.size && <span className={focused ? 'text-zinc-600' : 'text-zinc-400'}>{torrent.size}</span>}
       <LanguageBadge language={torrent.language} focused={focused} />
       <span className="text-base font-medium text-zinc-500">{sourceName(torrent.source)}</span>
-      {torrent.cached === true && <InstantIcon focused={focused} className="h-5 w-5" />}
+      {torrent.cached === true && <InstantIcon focused={focused} />}
     </button>
   )
 }
