@@ -1,0 +1,26 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        brand: '#12b76a',
+      },
+      keyframes: {
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '0.6' } },
+        appear: { from: { opacity: '0' }, to: { opacity: '1' } },
+        'slide-in': { from: { opacity: '0', transform: 'translateX(3rem)' }, to: { opacity: '1', transform: 'translateX(0)' } },
+        blink: { '0%, 45%': { opacity: '1' }, '55%, 100%': { opacity: '0' } },
+        rise: { from: { opacity: '0', transform: 'translateY(1.5rem)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+      },
+      animation: {
+        'fade-in': 'fade-in 400ms ease-out',
+        appear: 'appear 250ms ease-out',
+        'slide-in': 'slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+        blink: 'blink 1s step-end infinite',
+        rise: 'rise 350ms cubic-bezier(0.22, 1, 0.36, 1) both',
+      },
+    },
+  },
+  plugins: [],
+}

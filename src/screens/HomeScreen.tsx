@@ -1,0 +1,195 @@
+import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Kind, SearchResult, WorkCard } from '../api/types'
+import { Backdrop } from '../components/Backdrop'
+import { StarIcon } from '../components/Icons'
+import { WorkTitle } from '../components/WorkTitle'
+import { CategoryRow } from '../components/CategoryRow'
+import { Message } from '../components/Message'
+import { SideMenu } from '../components/SideMenu'
+import { Spinner } from '../components/Spinner'
+import { HERO_DELAY_MS } from '../config'
+import type { Catalog, Row } from '../hooks/useCatalog'
+import { continueList, progressOf } from '../lib/continueWatching'
+import { listShift } from '../lib/layout'
+import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
+import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
+import type { OnDemand } from '../hooks/useOnDemand'
+import type { Search } from '../hooks/useSearch'
+import { OnDemandScreen } from './OnDemandScreen'
+import { SavedScreen } from './SavedScreen'
+import { SearchScreen } from './SearchScreen'
+
+const LABELS: Record<Kind, { empty: string; single: string }> = {
+  movie: { empty: 'Nenhum filme no catálogo ainda.', single: 'Filme' },
+  series: { empty: 'Nenhuma série no catálogo ainda.', single: 'Série' },
+}
+
+const CONTINUE_ROW = 'continuar'
+
+function continueRow(kind: Kind): Row | null {
+  const entries = continueList(kind)
+  if (!entries.length) return null
+  return {
+    id: CONTINUE_ROW,
+    title: 'Continuar assistindo',
+    total: entries.length,
+    page: 1,
+    items: entries.map((entry) => ({ id: entry.workId, title: entry.title, year: null, poster: entry.poster, backdrop: entry.backdrop, logo: entry.logo ?? null, rating: null })),
+    extras: Object.fromEntries(
+      entries.map((entry) => [entry.workId, { progress: progressOf(entry), badge: entry.kind === 'series' ? (entry.label ?? undefined) : undefined }]),
+    ),
+  }
+}
+
+function restoreTarget(kind: Kind, rows: Row[], saved?: FocusMemory) {
+  const savedRow = saved ? rows[saved.rowIndex] : undefined
+  if (saved && savedRow?.id === saved.categoryId && savedRow.items.some((work) => work.id === saved.workId)) {
+    return posterKey(kind, saved.categoryId, saved.workId)
+  }
+  const first = rows.find((row) => row.items.length > 0)
+  return first ? posterKey(kind, first.id, first.items[0].id) : null
+}
+
+interface ContentProps {
+  kind: Kind
+  catalog: Catalog
+  onOpen: (work: WorkCard) => void
+}
+
+function HomeContent({ kind, catalog, onOpen }: ContentProps) {
+  const { status, error, loadMore, retry } = catalog
+  const [continuing] = useState(() => continueRow(kind))
+  const rows = useMemo(() => (continuing ? [continuing, ...catalog.rows] : catalog.rows), [continuing, catalog.rows])
+  const [saved] = useState(() => recall(kind))
+  const [activeRow, setActiveRow] = useState(saved?.rowIndex ?? 0)
+  const restored = useRef(false)
+  const [hero, setHero] = useState<WorkCard | null>(null)
+  const heroTimer = useRef<number | undefined>(undefined)
+  const { ref, focusKey } = useFocusable({ focusKey: 'home-content', saveLastFocusedChild: true })
+
+  const onFocusItem = useCallback(
+    (rowIndex: number, categoryId: string, itemIndex: number, work: WorkCard) => {
+      setActiveRow(rowIndex)
+      remember(kind, { rowIndex, categoryId, itemIndex, workId: work.id })
+      window.clearTimeout(heroTimer.current)
+      heroTimer.current = window.setTimeout(() => setHero(work), HERO_DELAY_MS)
+    },
+    [kind],
+  )
+
+  useEffect(() => () => window.clearTimeout(heroTimer.current), [])
+
+  useEffect(() => {
+    if (restored.current || status !== 'ready') return
+    restored.current = true
+    setFocus(restoreTarget(kind, rows, saved) ?? menuKey(kind))
+  }, [status, kind, rows, saved])
+
+  let body
+  if (status === 'error') {
+    body = <Message title="Não foi possível carregar o catálogo" detail={error ?? undefined} action={{ label: 'Tentar de novo', onPress: retry }} />
+  } else if (status !== 'ready') {
+    body = (
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
+        <Spinner label="Carregando catálogo…" />
+      </div>
+    )
+  } else if (!rows.length) {
+    body = <Message title={LABELS[kind].empty} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
+  } else {
+    body = (
+      <div className="transition-transform duration-300 ease-out" style={{ transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
+        {rows.map((row, index) => (
+          <CategoryRow
+            key={row.id}
+            kind={kind}
+            row={row}
+            rowIndex={index}
+            initialIndex={saved?.rowIndex === index ? saved.itemIndex : 0}
+            onSelect={onOpen}
+            onFocusItem={onFocusItem}
+            onNearEnd={loadMore}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <FocusContext.Provider value={focusKey}>
+      <div ref={ref} className="absolute inset-y-0 left-[6.5rem] right-0">
+        <Backdrop src={hero?.backdrop ?? null} />
+        <div className="relative flex h-full flex-col">
+          <header className="flex h-[34%] shrink-0 flex-col justify-end px-12 pb-6">
+            {hero && (
+              <>
+                <p className="text-lg font-semibold uppercase tracking-widest text-brand">{LABELS[kind].single}</p>
+                <div className="mt-2">
+                  <WorkTitle
+                    title={hero.title}
+                    logo={hero.logo}
+                    logoClassName="max-h-[9rem] max-w-[32rem]"
+                    textClassName="line-clamp-2 max-w-5xl text-5xl font-bold leading-tight"
+                  />
+                </div>
+                <p className="mt-4 flex items-center gap-4 text-2xl text-zinc-300">
+                  {hero.year && <span>{hero.year}</span>}
+                  {hero.rating !== null && (
+                    <span className="flex items-center gap-2 font-semibold text-amber-400">
+                      <StarIcon className="h-6 w-6" />
+                      {hero.rating.toFixed(1)}
+                    </span>
+                  )}
+                </p>
+              </>
+            )}
+          </header>
+          <main className="relative min-h-0 flex-1 overflow-hidden">{body}</main>
+        </div>
+      </div>
+    </FocusContext.Provider>
+  )
+}
+
+interface Props {
+  section: Section
+  sections: Section[]
+  catalog: Catalog
+  search: Search
+  onDemand: OnDemand
+  onSectionChange: (section: Section) => void
+  onOpen: (kind: Kind, id: number) => void
+}
+
+export function HomeScreen({ section, sections, catalog, search, onDemand, onSectionChange, onOpen }: Props) {
+  const { ref, focusKey } = useFocusable({ focusKey: 'home' })
+  const openWork = useCallback((work: WorkCard) => onOpen(catalog.kind, work.id), [onOpen, catalog.kind])
+  const openResult = useCallback((work: SearchResult) => onOpen(work.type, work.id), [onOpen])
+
+  const target = contentKey(section)
+  const exitRight = target ? () => setFocus(target) : undefined
+
+  const select = (next: Section) => {
+    if (next === section) return
+    rememberResult(null)
+    onSectionChange(next)
+  }
+
+  return (
+    <FocusContext.Provider value={focusKey}>
+      <div ref={ref} className="relative h-screen overflow-hidden">
+        {section === 'search' ? (
+          <SearchScreen search={search} onOpen={openResult} />
+        ) : section === 'saved' ? (
+          <SavedScreen onOpen={openResult} />
+        ) : section === 'demand' ? (
+          <OnDemandScreen onDemand={onDemand} onOpen={openResult} />
+        ) : (
+          <HomeContent key={section} kind={section} catalog={catalog} onOpen={openWork} />
+        )}
+        <SideMenu section={section} sections={sections} onSelect={select} onExitRight={exitRight} />
+      </div>
+    </FocusContext.Provider>
+  )
+}

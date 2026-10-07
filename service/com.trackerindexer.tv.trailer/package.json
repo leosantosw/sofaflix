@@ -1,0 +1,5 @@
+{
+  "name": "com.trackerindexer.tv.trailer",
+  "main": "service.js",
+  "private": true
+}

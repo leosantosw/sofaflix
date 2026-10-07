@@ -1,0 +1,59 @@
+import type { ReactNode } from 'react'
+import type { PlaybackState } from '../../hooks/player/useVideo'
+import { clock } from '../../lib/format'
+import { PlayIcon } from '../Icons'
+import { SeekBar } from './SeekBar'
+
+interface Props {
+  title: string
+  subtitle?: string | null
+  eyebrow?: string
+  state: PlaybackState
+  visible: boolean
+  seekActive?: boolean
+  actions?: ReactNode
+}
+
+export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekActive = true, actions }: Props) {
+  const { playing, loading, current, duration, buffered } = state
+  const paused = !playing && !loading
+
+  return (
+    <div className="pointer-events-none absolute inset-0">
+      <div
+        className={`absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/60 text-white ring-1 ring-white/15 transition duration-200 ${
+          paused ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+        }`}
+      >
+        <PlayIcon className="ml-2 h-16 w-16" />
+      </div>
+
+      {loading && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="h-20 w-20 animate-spin rounded-full border-[5px] border-white/15 border-t-brand" />
+        </div>
+      )}
+
+      <div
+        className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-20 pb-12 pt-56 transition-opacity duration-300 ${
+          visible ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {eyebrow && <p className="text-lg font-semibold uppercase tracking-[0.3em] text-brand">{eyebrow}</p>}
+        <p className="mt-1 truncate text-4xl font-bold">{title}</p>
+        {subtitle && <p className="mt-2 text-2xl text-zinc-400">{subtitle}</p>}
+
+        <div className="mt-8">
+          <SeekBar current={current} duration={duration} buffered={buffered} active={visible && seekActive} />
+        </div>
+
+        <div className="mt-4 flex min-h-16 items-center justify-between">
+          <p className="text-xl font-semibold tabular-nums text-zinc-300">
+            {clock(current)} <span className="text-zinc-500">/ {clock(duration)}</span>
+          </p>
+          {actions}
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,206 @@
+import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Torrent, VideoFile } from '../api/types'
+import { Backdrop } from '../components/Backdrop'
+import { DetailInfo } from '../components/DetailInfo'
+import { EpisodeRow } from '../components/EpisodeRow'
+import { Message } from '../components/Message'
+import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
+import { RESUME_KEY } from '../components/ResumeButton'
+import { SeasonTabs } from '../components/SeasonTabs'
+import { FullScreenSpinner } from '../components/Spinner'
+import { StreamOverlay } from '../components/StreamOverlay'
+import { TorrentRow } from '../components/TorrentRow'
+import { SAVE_KEY, SaveButton } from '../components/SaveButton'
+import { TrailerButton } from '../components/TrailerButton'
+import { useResumeEntry } from '../hooks/useResumeEntry'
+import { useStream } from '../hooks/useStream'
+import { useWork } from '../hooks/useWork'
+import type { ResumeEntry } from '../lib/continueWatching'
+import { byAvailability, groupSeasons, type Season } from '../lib/episodes'
+import { episodeLabel } from '../lib/format'
+import { useBackHandler } from '../navigation/back'
+import { copyKey, torrentKey } from '../navigation/focusKeys'
+import type { NowPlaying } from './PlayerScreen'
+
+interface Props {
+  id: number
+  onPlay: (url: string, info: NowPlaying) => void
+}
+
+interface Playing {
+  focusKey: string
+  hash: string
+  season?: number
+  episode?: number
+  startAt: number
+}
+
+const present = (value: number | null | undefined) => (value === null || value === undefined ? undefined : value)
+
+function packLabel(torrent: Torrent) {
+  const end = torrent.seasonEnd
+  return end && end !== torrent.season ? `Temporadas ${torrent.season}–${end}` : 'Temporada completa'
+}
+
+function firstCopyKey(season: Season | undefined) {
+  if (!season) return null
+  const [pack] = season.packs
+  if (pack) return copyKey(season.season, 'pack', pack.id)
+  const [first] = season.episodes
+  return first ? copyKey(season.season, first.episode, first.torrents[0].id) : null
+}
+
+export function SeriesScreen({ id, onPlay }: Props) {
+  const { work, error, retry } = useWork('series', id)
+  const seasons = useMemo(() => (work ? groupSeasons(work.torrents) : []), [work])
+  const { resume, forget } = useResumeEntry('series', id)
+  const placed = useRef(false)
+  const [selected, setSelected] = useState<number | null>(null)
+  const playing = useRef<Playing | null>(null)
+  const { ref, focusKey } = useFocusable({ focusKey: 'series' })
+
+  const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? seasons[0]
+
+  const stream = useStream((url, file?: VideoFile) => {
+    const current = playing.current
+    if (!work || !current) return
+    const season = present(file?.season) ?? current.season
+    const episode = present(file?.episode) ?? current.episode
+    const parts = [season !== undefined ? `Temporada ${season}` : null, episode !== undefined ? `Episódio ${episode}` : null]
+    onPlay(url, {
+      title: work.title,
+      subtitle: parts.filter(Boolean).join(' · ') || null,
+      startAt: current.startAt,
+      resume: {
+        kind: 'series',
+        workId: id,
+        title: work.title,
+        poster: work.poster,
+        backdrop: work.backdrop,
+        logo: work.logo,
+        hash: current.hash,
+        season: season ?? null,
+        episode: episode ?? null,
+        label: episodeLabel(season, episode) || null,
+      },
+    })
+  })
+  const overlayOpen = stream.state.phase !== 'idle'
+
+  useEffect(() => {
+    if (!work || placed.current) return
+    placed.current = true
+    if (resume) {
+      setFocus(RESUME_KEY)
+      return
+    }
+    const target = seasons.length ? firstCopyKey(seasons[0]) : work.torrents[0] ? torrentKey(work.torrents[0].id) : null
+    if (target) setFocus(target)
+  }, [work, seasons, resume])
+
+  function play(torrent: Torrent, key: string, season?: number, episode?: number) {
+    if (!torrent.infohash) return
+    playing.current = { focusKey: key, hash: torrent.infohash, season, episode, startAt: 0 }
+    const pack = episode === undefined
+    stream.start(torrent.infohash, pack ? { season } : { season, episode }, pack)
+  }
+
+  function continueFrom(entry: ResumeEntry, fromStart = false) {
+    const season = present(entry.season)
+    const episode = present(entry.episode)
+    playing.current = { focusKey: fromStart ? RESTART_KEY : RESUME_KEY, hash: entry.hash, season, episode, startAt: fromStart ? 0 : entry.position }
+    stream.start(entry.hash, { season, episode })
+  }
+
+  function forgetResume() {
+    forget()
+    setFocus(SAVE_KEY)
+  }
+
+  function closeOverlay(action: () => void) {
+    action()
+    if (playing.current) setFocus(playing.current.focusKey)
+  }
+
+  useBackHandler(() => closeOverlay(stream.close), overlayOpen)
+
+  if (error) return <Message fullScreen title="Não foi possível abrir a série" detail={error} action={{ label: 'Tentar de novo', onPress: retry }} />
+  if (!work) return <FullScreenSpinner label="Carregando…" />
+
+  return (
+    <FocusContext.Provider value={focusKey}>
+      <div ref={ref} className="relative h-screen overflow-hidden">
+        <Backdrop src={work.backdrop} />
+
+        <div className="relative flex h-full gap-16 px-20 pb-16 pt-24">
+          <DetailInfo
+            work={work}
+            actions={
+              <>
+                {resume && <ResumeActions entry={resume} autoFocus={false} onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
+                <SaveButton kind="series" work={work} />
+                {work.trailer && <TrailerButton url={work.trailer} title={work.title} />}
+                {resume && <ForgetResumeButton onPress={forgetResume} />}
+              </>
+            }
+          />
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            {current ? (
+              <>
+                <div>
+                  <SeasonTabs seasons={seasons.map((season) => season.season)} selected={current.season} onPick={setSelected} />
+                </div>
+                <div className="no-scrollbar mt-6 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-6">
+                  {current.packs.length > 0 && (
+                    <EpisodeRow
+                      key={`${current.season}-pack`}
+                      season={current.season}
+                      episode="pack"
+                      label={packLabel(current.packs[0])}
+                      detail="Escolha o episódio ao abrir"
+                      torrents={current.packs}
+                      onSelect={(torrent, key) => play(torrent, key, current.season)}
+                    />
+                  )}
+                  {current.episodes.map(({ episode, torrents }) => (
+                    <EpisodeRow
+                      key={`${current.season}-${episode}`}
+                      season={current.season}
+                      episode={episode}
+                      label={`Episódio ${episode}`}
+                      torrents={torrents}
+                      onSelect={(torrent, key) => play(torrent, key, current.season, episode)}
+                    />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="no-scrollbar mt-8 flex min-h-0 flex-col gap-3 overflow-y-auto pb-6">
+                {[...work.torrents].sort(byAvailability).map((torrent) => (
+                  <TorrentRow
+                    key={torrent.id}
+                    torrent={torrent}
+                    title={work.title}
+                    autoFocus={false}
+                    onSelect={(chosen) => play(chosen, torrentKey(chosen.id), chosen.season ?? undefined, chosen.episode ?? undefined)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {stream.state.phase !== 'idle' && (
+          <StreamOverlay
+            state={stream.state}
+            onClose={() => closeOverlay(stream.close)}
+            onCancelDownload={() => closeOverlay(stream.cancelDownload)}
+            onChoose={stream.choose}
+          />
+        )}
+      </div>
+    </FocusContext.Provider>
+  )
+}

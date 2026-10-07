@@ -1,0 +1,131 @@
+interface IconProps {
+  className?: string
+}
+
+const stroke = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+}
+
+export function FilmIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4" />
+    </svg>
+  )
+}
+
+export function TvIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <rect width="20" height="15" x="2" y="7" rx="2" />
+      <path d="m17 2-5 5-5-5" />
+    </svg>
+  )
+}
+
+export function BookmarkIcon({ className = 'h-8 w-8', filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...stroke} fill={filled ? 'currentColor' : 'none'} className={className}>
+      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+    </svg>
+  )
+}
+
+export function PlayIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.29-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
+    </svg>
+  )
+}
+
+export function RestartIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  )
+}
+
+export function XIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  )
+}
+
+export function SpeakerIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  )
+}
+
+export function CheckIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} strokeWidth={2.75} className={className}>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  )
+}
+
+export function StarIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11a.56.56 0 0 0 .47.34l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 0 0-.18.56l1.28 5.39a.56.56 0 0 1-.84.61l-4.73-2.89a.56.56 0 0 0-.58 0l-4.73 2.89a.56.56 0 0 1-.84-.61l1.28-5.39a.56.56 0 0 0-.18-.56l-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44a.56.56 0 0 0 .47-.34z" />
+    </svg>
+  )
+}
+
+export function BoltIcon({ className = 'h-5 w-5' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M13.5 2.25 4.6 13.1a.75.75 0 0 0 .58 1.23H11l-1.2 7.4a.4.4 0 0 0 .72.3l8.88-10.85a.75.75 0 0 0-.58-1.23H13l1.2-7.4a.4.4 0 0 0-.72-.3z" />
+    </svg>
+  )
+}
+
+export function DownloadIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+    </svg>
+  )
+}
+
+export function SearchIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4.2-4.2" />
+    </svg>
+  )
+}
+
+export function BackspaceIcon({ className = 'h-7 w-7' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
+      <path d="m17 9-5 6M12 9l5 6" />
+    </svg>
+  )
+}
+
+export function SpaceIcon({ className = 'h-7 w-7' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M4 10v4h16v-4" />
+    </svg>
+  )
+}

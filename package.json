@@ -1,0 +1,35 @@
+{
+  "name": "tracker-indexer-tv",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "package": "npm run build && node scripts/package.mjs",
+    "tv:install": "ares-install -d tv out/com.trackerindexer.tv_1.0.0_all.ipk",
+    "tv:launch": "ares-launch -d tv com.trackerindexer.tv",
+    "tv:inspect": "ares-inspect -d tv com.trackerindexer.tv"
+  },
+  "dependencies": {
+    "@noriginmedia/norigin-spatial-navigation": "^3.3.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@webos-tools/cli": "^3.2.6",
+    "autoprefixer": "^10.6.1",
+    "oxlint": "^1.81.0",
+    "postcss": "^8.5.28",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vite-plugin-singlefile": "^2.3.3"
+  }
+}

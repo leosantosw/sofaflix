@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Trailer</title>
+    <style>
+      html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+      #player { width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="player"></div>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+      var videoId = new URLSearchParams(window.location.search).get('v') || '';
+      var player = null;
+      var started = false;
+      var ticker = 0;
+
+      function report(status, detail) {
+        if (window.parent === window) return;
+        window.parent.postMessage({ tvTrailer: status, detail: detail || '' }, '*');
+      }
+
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (!player || !data || data.tvTrailerCommand === undefined) return;
+        if (data.tvTrailerCommand === 'play') player.playVideo();
+        else if (data.tvTrailerCommand === 'pause') player.pauseVideo();
+        else if (data.tvTrailerCommand === 'seek') player.seekTo(Math.max(0, player.getCurrentTime() + data.seconds), true);
+      });
+
+      function startTicker() {
+        if (ticker) return;
+        ticker = setInterval(function () {
+          if (player && player.getDuration) report('time', { at: player.getCurrentTime(), total: player.getDuration() });
+        }, 500);
+      }
+
+      function onStateChange(event) {
+        if (event.data === YT.PlayerState.PLAYING) {
+          if (player && player.unloadModule) {
+            player.unloadModule('captions');
+            player.unloadModule('cc');
+          }
+          started = true;
+          startTicker();
+          report('playing');
+        } else if (event.data === YT.PlayerState.PAUSED) {
+          report('paused');
+        } else if (event.data === YT.PlayerState.ENDED) {
+          report('ended');
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        if (!videoId) return report('failed', 'sem o vídeo');
+        new YT.Player('player', {
+          videoId: videoId,
+          playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 },
+          events: {
+            onReady: function (event) {
+              player = event.target;
+              player.playVideo();
+            },
+            onStateChange: onStateChange,
+            onError: function (event) {
+              report('failed', 'erro ' + event.data + ' do YouTube');
+            }
+          }
+        });
+      };
+
+      setTimeout(function () {
+        if (!started && typeof YT === 'undefined') report('failed', 'o YouTube não carregou');
+      }, 8000);
+    </script>
+  </body>
+</html>

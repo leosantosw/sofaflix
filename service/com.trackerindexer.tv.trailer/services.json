@@ -1,0 +1,10 @@
+{
+  "id": "com.trackerindexer.tv.trailer",
+  "description": "Serve a página do trailer por http local",
+  "services": [
+    {
+      "name": "com.trackerindexer.tv.trailer",
+      "description": "Serve a página do trailer por http local"
+    }
+  ]
+}
