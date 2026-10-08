@@ -2,7 +2,6 @@ import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spat
 import { useRef } from 'react'
 import type { Torrent } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
-import { BackButton } from '../components/BackButton'
 import { DetailInfo } from '../components/DetailInfo'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
@@ -80,7 +79,6 @@ export function MovieScreen({ id, onPlay }: Props) {
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="relative h-screen overflow-hidden">
         <Backdrop src={work.backdrop} />
-        <BackButton />
 
         <div className="relative flex h-full gap-16 px-20 pb-16 pt-24">
           <DetailInfo

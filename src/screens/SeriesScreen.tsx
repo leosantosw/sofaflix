@@ -2,7 +2,6 @@ import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spat
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Torrent, VideoFile } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
-import { BackButton } from '../components/BackButton'
 import { DetailInfo } from '../components/DetailInfo'
 import { EpisodeRow } from '../components/EpisodeRow'
 import { Message } from '../components/Message'
@@ -137,7 +136,6 @@ export function SeriesScreen({ id, onPlay }: Props) {
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="relative h-screen overflow-hidden">
         <Backdrop src={work.backdrop} />
-        <BackButton />
 
         <div className="relative flex h-full gap-16 px-20 pb-16 pt-24">
           <DetailInfo

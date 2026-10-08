@@ -2,6 +2,7 @@ import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-naviga
 import type { ReactNode } from 'react'
 import type { WorkDetail } from '../api/types'
 import { DETAIL_ACTIONS_KEY } from '../navigation/detailActions'
+import { BackButton } from './BackButton'
 import { Overview } from './Overview'
 import { WorkMeta } from './WorkMeta'
 import { WorkTitle } from './WorkTitle'
@@ -26,6 +27,7 @@ function DetailActions({ children }: { children: ReactNode }) {
 export function DetailInfo({ work, actions }: Props) {
   return (
     <aside className="flex w-[50rem] shrink-0 flex-col justify-start">
+      <BackButton />
       <WorkTitle
         title={work.title}
         logo={work.logo}
