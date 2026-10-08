@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { BUFFER_IDLE_MS, RETRY_DELAYS_MS, SEEK_BUFFER_S, STALL_BUFFER_S, START_BUFFER_S, STUCK_RELOAD_MS } from '../../config'
 import { bufferedAhead, bufferedEnd, failureKind, isRecoverableError, type PlaybackFailure } from '../../lib/playback'
+import { isWebOS } from '../../lib/webos'
 
 export interface PlaybackState {
   playing: boolean
@@ -53,16 +54,23 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
     let played = false
     let wantsPlay = true
     let holdTarget: number | null = null
+    let holdStartAhead = 0
     let lastAhead = 0
     let grewAt = 0
+    let pausedBufferingWorks = true
+    let lastTime = 0
+    let lastEnd = 0
+    let movedAt = Date.now()
     let seekedAt = 0
     let attempts = 0
     let retryTimer: number | undefined
+    let failed = false
     let disposed = false
 
     const hold = (target: number) => {
+      if (!pausedBufferingWorks) return update({ loading: true })
       holdTarget = target
-      lastAhead = bufferedAhead(video)
+      holdStartAhead = lastAhead = bufferedAhead(video)
       grewAt = Date.now()
       if (!video.paused) video.pause()
       update({ loading: true, cushion: 0 })
@@ -75,6 +83,7 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
     }
 
     const fail = (failure: PlaybackFailure) => {
+      failed = true
       holdTarget = null
       update({ failure, loading: false, cushion: null })
     }
@@ -82,8 +91,10 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
     const load = (next: string) => {
       started = false
       source = next
+      movedAt = Date.now()
       video.src = next
       hold(START_BUFFER_S)
+      if (holdTarget === null && wantsPlay) video.play().catch(() => undefined)
     }
 
     const recover = () => {
@@ -99,21 +110,36 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
       }, RETRY_DELAYS_MS[attempts])
     }
 
-    const checkHold = () => {
-      if (holdTarget === null) return
+    const checkHold = (holding: number, now: number) => {
       const ahead = bufferedAhead(video)
       const remaining = Number.isFinite(video.duration) ? video.duration - video.currentTime : Infinity
-      const target = Math.max(0, Math.min(holdTarget, remaining - 1))
-      const now = Date.now()
+      const target = Math.max(0, Math.min(holding, remaining - 1))
       if (ahead > lastAhead + GROWTH_STEP_S) {
         lastAhead = ahead
         grewAt = now
       }
       update({ cushion: target > 0 ? Math.min(1, ahead / target) : 1 })
 
-      const idle = now - grewAt
-      if (ahead >= target || (ahead > 0 && idle >= BUFFER_IDLE_MS)) return release()
-      if (idle >= STUCK_RELOAD_MS) recover()
+      if (ahead >= target) return release()
+      if (now - grewAt < BUFFER_IDLE_MS) return
+      if (isWebOS()) {
+        if (ahead > 0) release()
+        return
+      }
+      if (ahead <= holdStartAhead + GROWTH_STEP_S) pausedBufferingWorks = false
+      release()
+    }
+
+    const tick = () => {
+      const now = Date.now()
+      const end = bufferedEnd(video)
+      if (video.currentTime !== lastTime || end > lastEnd + GROWTH_STEP_S) {
+        lastTime = video.currentTime
+        lastEnd = end
+        movedAt = now
+      }
+      if (holdTarget !== null) checkHold(holdTarget, now)
+      if (wantsPlay && !failed && retryTimer === undefined && now - movedAt >= STUCK_RELOAD_MS) recover()
     }
 
     const progress = () => {
@@ -182,7 +208,7 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
     }
 
     for (const [name, listener] of listeners) video.addEventListener(name, listener)
-    const ticker = window.setInterval(checkHold, HOLD_TICK_MS)
+    const ticker = window.setInterval(tick, HOLD_TICK_MS)
     video.preload = 'auto'
     load(url)
 
