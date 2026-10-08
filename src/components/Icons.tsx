@@ -54,6 +54,22 @@ export function RestartIcon({ className = 'h-6 w-6' }: IconProps) {
   )
 }
 
+export function ChevronLeftIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  )
+}
+
+export function ChevronRightIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  )
+}
+
 export function XIcon({ className = 'h-6 w-6' }: IconProps) {
   return (
     <svg {...stroke} className={className}>

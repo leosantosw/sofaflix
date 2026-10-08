@@ -3,6 +3,7 @@ import type { Torrent } from '../api/types'
 import { sourceName } from '../lib/format'
 import { leftToDetailActions } from '../navigation/detailActions'
 import { copyKey } from '../navigation/focusKeys'
+import { revealForKeys } from '../navigation/inputMode'
 import { InstantIcon } from './InstantIcon'
 import { LanguageBadge } from './LanguageBadge'
 
@@ -17,7 +18,7 @@ function CopyChip({ torrent, focusKey, onSelect }: ChipProps) {
     focusKey,
     onEnterPress: () => onSelect(torrent, focusKey),
     onArrowPress: (direction: string): boolean => leftToDetailActions(direction, ref.current),
-    onFocus: () => ref.current?.scrollIntoView({ block: 'nearest' }),
+    onFocus: () => revealForKeys(ref.current),
   })
 
   return (

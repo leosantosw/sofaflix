@@ -1,5 +1,5 @@
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Kind, SearchResult, WorkCard } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
 import { StarIcon } from '../components/Icons'
@@ -10,8 +10,9 @@ import { SideMenu } from '../components/SideMenu'
 import { Spinner } from '../components/Spinner'
 import { HERO_DELAY_MS } from '../config'
 import type { Catalog, Row } from '../hooks/useCatalog'
+import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
-import { listShift } from '../lib/layout'
+import { listShift, remToPx } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
 import type { OnDemand } from '../hooks/useOnDemand'
@@ -68,6 +69,9 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
   const rows = useMemo(() => (continuing ? [continuing, ...catalog.rows] : catalog.rows), [continuing, catalog.rows])
   const [saved] = useState(() => recall(kind))
   const [activeRow, setActiveRow] = useState(saved?.rowIndex ?? 0)
+  const activeRowRef = useRef(activeRow)
+  const list = useRef<HTMLElement>(null)
+  const pointer = usePointerMode()
   const restored = useRef(false)
   const [hero, setHero] = useState<WorkCard | null>(null)
   const heroTimer = useRef<number | undefined>(undefined)
@@ -75,6 +79,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
 
   const onFocusItem = useCallback(
     (rowIndex: number, categoryId: string, itemIndex: number, work: WorkCard) => {
+      activeRowRef.current = rowIndex
       setActiveRow(rowIndex)
       remember(kind, { rowIndex, categoryId, itemIndex, workId: work.id })
       window.clearTimeout(heroTimer.current)
@@ -84,6 +89,10 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
   )
 
   useEffect(() => () => window.clearTimeout(heroTimer.current), [])
+
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = pointer ? remToPx(listShift(activeRowRef.current)) : 0
+  }, [pointer, status])
 
   useEffect(() => {
     if (restored.current || status !== 'ready') return
@@ -104,7 +113,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
     body = <Message title={LABELS[kind].empty} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
   } else {
     body = (
-      <div className="transition-transform duration-300 ease-out" style={{ transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
+      <div className="transition-transform duration-300 ease-out" style={pointer ? undefined : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
         {rows.map((row, index) => (
           <CategoryRow
             key={row.id}
@@ -150,7 +159,9 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
               </>
             )}
           </header>
-          <main className="relative min-h-0 flex-1 overflow-hidden">{body}</main>
+          <main ref={list} className={`relative min-h-0 flex-1 ${pointer ? 'no-scrollbar overflow-y-auto' : 'overflow-hidden'}`}>
+            {body}
+          </main>
         </div>
       </div>
     </FocusContext.Provider>

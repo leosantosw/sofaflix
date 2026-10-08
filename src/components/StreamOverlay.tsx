@@ -4,6 +4,7 @@ import type { VideoFile } from '../api/types'
 import type { ActiveStream } from '../hooks/useStream'
 import { episodeLabel, eta, formatBytes } from '../lib/format'
 import { fileKey } from '../navigation/focusKeys'
+import { revealForKeys } from '../navigation/inputMode'
 import { FocusButton } from './FocusButton'
 import { Spinner } from './Spinner'
 
@@ -17,7 +18,7 @@ function FileRow({ file, autoFocus, onChoose }: FileProps) {
   const { ref, focused, focusSelf } = useFocusable({
     focusKey: fileKey(file.id),
     onEnterPress: () => onChoose(file),
-    onFocus: () => ref.current?.scrollIntoView({ block: 'nearest' }),
+    onFocus: () => revealForKeys(ref.current),
   })
 
   useEffect(() => {

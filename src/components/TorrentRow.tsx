@@ -4,6 +4,7 @@ import type { Torrent } from '../api/types'
 import { sourceName } from '../lib/format'
 import { leftToDetailActions } from '../navigation/detailActions'
 import { torrentKey } from '../navigation/focusKeys'
+import { revealForKeys } from '../navigation/inputMode'
 import { InstantIcon } from './InstantIcon'
 import { LanguageBadge } from './LanguageBadge'
 
@@ -19,7 +20,7 @@ export function TorrentRow({ torrent, title, autoFocus, onSelect }: Props) {
     focusKey: torrentKey(torrent.id),
     onEnterPress: () => onSelect(torrent),
     onArrowPress: (direction: string): boolean => leftToDetailActions(direction, ref.current),
-    onFocus: () => ref.current?.scrollIntoView({ block: 'nearest' }),
+    onFocus: () => revealForKeys(ref.current),
   })
 
   useEffect(() => {
