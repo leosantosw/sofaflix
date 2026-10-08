@@ -4,6 +4,13 @@ import { clock } from '../../lib/format'
 import { PlayIcon } from '../Icons'
 import { SeekBar } from './SeekBar'
 
+interface Pointer {
+  top: ReactNode
+  leading: ReactNode
+  onSeek: (seconds: number) => void
+  onHoverChange: (over: boolean) => void
+}
+
 interface Props {
   title: string
   subtitle?: string | null
@@ -12,11 +19,14 @@ interface Props {
   visible: boolean
   seekActive?: boolean
   actions?: ReactNode
+  pointer?: Pointer
 }
 
-export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekActive = true, actions }: Props) {
+export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekActive = true, actions, pointer }: Props) {
   const { playing, loading, cushion, current, duration, buffered } = state
   const paused = !playing && !loading
+  const reachable = pointer && visible ? 'pointer-events-auto' : ''
+  const hover = pointer && { onMouseEnter: () => pointer.onHoverChange(true), onMouseLeave: () => pointer.onHoverChange(false) }
 
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -39,6 +49,18 @@ export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekA
         </div>
       )}
 
+      {pointer && (
+        <div
+          className={`absolute inset-x-0 top-0 bg-gradient-to-b from-black/80 to-transparent px-10 pb-16 pt-8 transition-opacity duration-300 ${
+            visible ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div {...hover} className={`inline-flex ${reachable}`}>
+            {pointer.top}
+          </div>
+        </div>
+      )}
+
       <div
         className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-20 pb-12 pt-56 transition-opacity duration-300 ${
           visible ? 'opacity-100' : 'opacity-0'
@@ -48,15 +70,20 @@ export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekA
         <p className="mt-1 truncate text-4xl font-bold">{title}</p>
         {subtitle && <p className="mt-2 text-2xl text-zinc-400">{subtitle}</p>}
 
-        <div className="mt-8">
-          <SeekBar current={current} duration={duration} buffered={buffered} active={visible && seekActive} />
-        </div>
+        <div {...hover} className={reachable}>
+          <div className="mt-8">
+            <SeekBar current={current} duration={duration} buffered={buffered} active={visible && seekActive} onSeek={pointer?.onSeek} />
+          </div>
 
-        <div className="mt-4 flex min-h-16 items-center justify-between">
-          <p className="text-xl font-semibold tabular-nums text-zinc-300">
-            {clock(current)} <span className="text-zinc-500">/ {clock(duration)}</span>
-          </p>
-          {actions}
+          <div className="mt-4 flex min-h-16 items-center justify-between">
+            <div className="flex items-center gap-6">
+              {pointer?.leading}
+              <p className="text-xl font-semibold tabular-nums text-zinc-300">
+                {clock(current)} <span className="text-zinc-500">/ {clock(duration)}</span>
+              </p>
+            </div>
+            {actions}
+          </div>
         </div>
       </div>
     </div>

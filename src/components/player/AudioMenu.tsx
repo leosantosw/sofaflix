@@ -1,15 +1,22 @@
 import type { AudioTrack } from '../../hooks/player/useAudioTracks'
 import { CheckIcon, SpeakerIcon } from '../Icons'
 
+interface Pointer {
+  onHighlight: (position: number) => void
+  onPick: (position: number) => void
+  onClose: () => void
+}
+
 interface Props {
   tracks: AudioTrack[]
   highlight: number
+  pointer?: Pointer
 }
 
-export function AudioMenu({ tracks, highlight }: Props) {
+export function AudioMenu({ tracks, highlight, pointer }: Props) {
   return (
-    <div className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-0 animate-appear bg-black/60" />
+    <div className={`absolute inset-0 ${pointer ? '' : 'pointer-events-none'}`}>
+      <div className="absolute inset-0 animate-appear bg-black/60" onClick={pointer?.onClose} />
       <aside className="absolute inset-y-0 right-0 flex w-[34rem] animate-slide-in flex-col justify-center bg-zinc-950/95 px-12 shadow-[-2rem_0_4rem_rgba(0,0,0,0.6)] ring-1 ring-white/10">
         <div className="flex items-center gap-4 text-zinc-400">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/15 text-brand">
@@ -27,7 +34,9 @@ export function AudioMenu({ tracks, highlight }: Props) {
             return (
               <li
                 key={track.index}
-                className={`flex items-center gap-5 rounded-2xl px-6 py-4 transition duration-150 ${
+                onMouseEnter={pointer && (() => pointer.onHighlight(position))}
+                onClick={pointer && (() => pointer.onPick(position))}
+                className={`flex items-center gap-5 rounded-2xl px-6 py-4 transition duration-150 ${pointer ? 'cursor-pointer' : ''} ${
                   focused ? 'scale-[1.02] bg-white text-zinc-950 shadow-xl shadow-black/40' : 'text-zinc-200'
                 }`}
               >

@@ -1,12 +1,15 @@
 import { useCallback, useRef, useState } from 'react'
 import { freshStreamUrl } from '../api/debrid'
+import { BackButton } from '../components/BackButton'
 import { FocusButton } from '../components/FocusButton'
-import { SpeakerIcon } from '../components/Icons'
+import { EnterFullscreenIcon, ExitFullscreenIcon, PauseIcon, PlayIcon, SpeakerIcon } from '../components/Icons'
 import { AudioButton } from '../components/player/AudioButton'
 import { AudioMenu } from '../components/player/AudioMenu'
 import { PlayerControls } from '../components/player/PlayerControls'
 import { PlayerToast } from '../components/player/PlayerToast'
+import { PointerButton } from '../components/player/PointerButton'
 import { useAudioTracks } from '../hooks/player/useAudioTracks'
+import { useFullscreen } from '../hooks/player/useFullscreen'
 import { usePlayerHud } from '../hooks/player/usePlayerHud'
 import { usePlayerKeys, type PlayerKey } from '../hooks/player/usePlayerKeys'
 import { useResumeTracker } from '../hooks/player/useResumeTracker'
@@ -53,17 +56,22 @@ interface Props extends NowPlaying {
 
 export function PlayerScreen({ url, title, subtitle, resume, startAt, onExit }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const desktop = !isWebOS()
   const saveProgress = useResumeTracker(ref, resume)
   const exit = useCallback(() => {
     saveProgress()
     onExit()
   }, [saveProgress, onExit])
-  const { state, toggle, jump } = useVideo(ref, { url, startAt, onEnded: exit, refreshUrl: refresherFor(resume) })
+  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, onEnded: exit, refreshUrl: refresherFor(resume) })
   const audio = useAudioTracks(ref, url)
   const hud = usePlayerHud(state.playing)
+  const fullscreen = useFullscreen(root, desktop)
   const [zone, setZone] = useState<Zone>('seek')
   const [highlight, setHighlight] = useState(0)
+  const [overControls, setOverControls] = useState(false)
   const hasAudioChoice = audio.tracks.length > 1
+  const visible = hud.visible || zone !== 'seek' || overControls
 
   useBackHandler(exit)
   useBackHandler(() => setZone('audio'), zone === 'menu')
@@ -102,9 +110,54 @@ export function PlayerScreen({ url, title, subtitle, resume, startAt, onExit }: 
     onSeekKey(key)
   }, !state.failure)
 
+  function pickTrack(position: number) {
+    audio.select(audio.tracks[position].index)
+    setZone('seek')
+  }
+
+  const audioButton = hasAudioChoice && <AudioButton label={audio.active?.name ?? 'Áudio'} focused={zone === 'audio'} />
+
+  const pointer = desktop
+    ? {
+        top: <BackButton />,
+        leading: (
+          <PointerButton label={state.playing ? 'Pausar' : 'Tocar'} onPress={toggle}>
+            {state.playing ? <PauseIcon className="h-8 w-8" /> : <PlayIcon className="h-8 w-8" />}
+          </PointerButton>
+        ),
+        onSeek: seekTo,
+        onHoverChange: setOverControls,
+      }
+    : undefined
+
+  const actions = desktop ? (
+    <div className="flex items-center gap-4">
+      {audioButton && (
+        <button type="button" tabIndex={-1} onClick={openMenu}>
+          {audioButton}
+        </button>
+      )}
+      <PointerButton label={fullscreen.active ? 'Sair da tela cheia' : 'Tela cheia'} onPress={fullscreen.toggle}>
+        {fullscreen.active ? <ExitFullscreenIcon className="h-8 w-8" /> : <EnterFullscreenIcon className="h-8 w-8" />}
+      </PointerButton>
+    </div>
+  ) : (
+    audioButton
+  )
+
   return (
-    <div className="relative h-screen overflow-hidden bg-black">
-      <video ref={ref} className="h-full w-full object-contain" playsInline />
+    <div
+      ref={root}
+      onMouseMove={desktop ? hud.show : undefined}
+      className={`relative h-screen overflow-hidden bg-black ${desktop && !visible ? 'cursor-none' : ''}`}
+    >
+      <video
+        ref={ref}
+        className="h-full w-full object-contain"
+        playsInline
+        onClick={desktop ? toggle : undefined}
+        onDoubleClick={desktop ? fullscreen.toggle : undefined}
+      />
 
       {state.failure ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black px-20 text-center">
@@ -121,11 +174,18 @@ export function PlayerScreen({ url, title, subtitle, resume, startAt, onExit }: 
             title={title}
             subtitle={subtitle}
             state={state}
-            visible={hud.visible || zone !== 'seek'}
+            visible={visible}
             seekActive={zone === 'seek'}
-            actions={hasAudioChoice && <AudioButton label={audio.active?.name ?? 'Áudio'} focused={zone === 'audio'} />}
+            actions={actions}
+            pointer={pointer}
           />
-          {zone === 'menu' && <AudioMenu tracks={audio.tracks} highlight={highlight} />}
+          {zone === 'menu' && (
+            <AudioMenu
+              tracks={audio.tracks}
+              highlight={highlight}
+              pointer={desktop ? { onHighlight: setHighlight, onPick: pickTrack, onClose: () => setZone('seek') } : undefined}
+            />
+          )}
           {audio.autoPicked && (
             <PlayerToast key={audio.autoPicked.index} icon={<SpeakerIcon className="h-6 w-6" />} message={`Áudio em ${audio.autoPicked.name}`} />
           )}

@@ -27,7 +27,7 @@ function DetailActions({ children }: { children: ReactNode }) {
 export function DetailInfo({ work, actions }: Props) {
   return (
     <aside className="flex w-[50rem] shrink-0 flex-col justify-start">
-      <BackButton />
+      <BackButton className="-mt-14 mb-10 self-start" />
       <WorkTitle
         title={work.title}
         logo={work.logo}

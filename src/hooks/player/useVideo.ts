@@ -28,6 +28,7 @@ interface Options {
 interface Commands {
   toggle: () => void
   jump: (seconds: number) => void
+  seekTo: (seconds: number) => void
 }
 
 export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt = 0, onEnded, refreshUrl }: Options) {
@@ -175,6 +176,9 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
       jump(seconds) {
         video.currentTime = Math.max(0, video.currentTime + seconds)
       },
+      seekTo(seconds) {
+        video.currentTime = Math.max(0, seconds)
+      },
     }
 
     for (const [name, listener] of listeners) video.addEventListener(name, listener)
@@ -196,6 +200,7 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
 
   const toggle = useCallback(() => commands.current?.toggle(), [])
   const jump = useCallback((seconds: number) => commands.current?.jump(seconds), [])
+  const seekTo = useCallback((seconds: number) => commands.current?.seekTo(seconds), [])
 
-  return { state, toggle, jump }
+  return { state, toggle, jump, seekTo }
 }
