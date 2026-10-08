@@ -19,10 +19,12 @@ export function useBackHandler(handler: () => void, enabled = true) {
   }, [enabled])
 }
 
+export const goBack = () => handlers[handlers.length - 1]?.()
+
 export function listenForBack() {
   window.addEventListener('keydown', (event) => {
     if (!isKey(event, KEY.back)) return
     event.preventDefault()
-    handlers[handlers.length - 1]?.()
+    goBack()
   })
 }
