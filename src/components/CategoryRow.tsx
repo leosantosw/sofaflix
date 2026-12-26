@@ -49,7 +49,7 @@ export const CategoryRow = memo(function CategoryRow({ kind, row, rowIndex, init
     <FocusContext.Provider value={focusKey}>
       <section ref={ref} className="pt-2" style={{ height: `${ROW_HEIGHT_REM}rem` }}>
         <h2 className="mb-2 px-12 text-2xl font-semibold text-zinc-300">{row.title}</h2>
-        <div className="group relative mx-10">
+        <div className="group relative ml-10">
           <div ref={track} onScroll={pointer ? onScroll : undefined} className={`px-2 py-3 ${pointer ? 'no-scrollbar overflow-x-auto' : 'overflow-hidden'}`}>
             <div
               className="flex gap-6 transition-transform duration-300 ease-out"

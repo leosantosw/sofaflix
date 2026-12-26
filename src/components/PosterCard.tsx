@@ -29,7 +29,7 @@ function PosterCardBase<T extends WorkCard>({ work, index, focusKey, size = 'row
       onClick={() => onSelect(work)}
       onMouseEnter={() => focusSelf()}
       className={`relative shrink-0 overflow-hidden rounded-2xl bg-zinc-800 transition-transform duration-200 ease-out ${
-        size === 'large' ? 'h-[25.5rem] w-[17rem]' : 'h-[21rem] w-[14rem]'
+        size === 'large' ? 'h-[25.5rem] w-[17rem]' : 'h-[23.25rem] w-[15.5rem]'
       } ${focused ? 'z-10 scale-105' : ''}`}
     >
       {work.poster ? (
