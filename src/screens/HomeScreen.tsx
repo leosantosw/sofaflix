@@ -14,6 +14,7 @@ import type { Catalog, Row } from '../hooks/useCatalog'
 import { useHeroWork } from '../hooks/useHeroWork'
 import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
+import { preloadImage } from '../lib/preloadImage'
 import { listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
@@ -78,6 +79,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
   const [heroCard, setHeroCard] = useState<WorkCard | null>(null)
   const hero = useHeroWork(kind, heroCard)
   const heroTimer = useRef<number | undefined>(undefined)
+  const nextHero = useRef<WorkCard | null>(null)
   const { ref, focusKey } = useFocusable({ focusKey: 'home-content', saveLastFocusedChild: true })
 
   const onFocusItem = useCallback(
@@ -86,7 +88,11 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
       setActiveRow(rowIndex)
       remember(kind, { rowIndex, categoryId, itemIndex, workId: work.id })
       window.clearTimeout(heroTimer.current)
-      heroTimer.current = window.setTimeout(() => setHeroCard(work), HERO_DELAY_MS)
+      nextHero.current = work
+      heroTimer.current = window.setTimeout(async () => {
+        await preloadImage(work.logo)
+        if (nextHero.current === work) setHeroCard(work)
+      }, HERO_DELAY_MS)
     },
     [kind],
   )
@@ -142,7 +148,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
         <div className="relative flex h-full flex-col">
           <header className="flex min-h-0 flex-1 flex-col justify-end px-12 pb-8">
             {hero && (
-              <>
+              <div key={hero.id} className="animate-hero">
                 <p className="text-lg font-semibold uppercase tracking-widest text-brand">{LABELS[kind].single}</p>
                 <div className="mt-4">
                   <WorkTitle
@@ -153,8 +159,8 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
                   />
                 </div>
                 <WorkMeta work={hero} />
-                {hero.overview && <OverviewPreview key={hero.id} text={hero.overview} />}
-              </>
+                {hero.overview && <OverviewPreview text={hero.overview} />}
+              </div>
             )}
           </header>
           <main ref={list} style={showsRows ? { height: `${ROW_HEIGHT_REM + NEXT_ROW_PEEK_REM}rem` } : undefined} className={`relative min-h-0 ${showsRows ? 'shrink-0' : 'flex-1'} ${pointer ? 'no-scrollbar overflow-y-auto' : 'overflow-hidden'}`}>

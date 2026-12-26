@@ -11,6 +11,7 @@ export default {
         appear: { from: { opacity: '0' }, to: { opacity: '1' } },
         'slide-in': { from: { opacity: '0', transform: 'translateX(3rem)' }, to: { opacity: '1', transform: 'translateX(0)' } },
         blink: { '0%, 45%': { opacity: '1' }, '55%, 100%': { opacity: '0' } },
+        hero: { from: { opacity: '0', transform: 'translateY(0.75rem)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         rise: { from: { opacity: '0', transform: 'translateY(1.5rem)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
@@ -18,6 +19,7 @@ export default {
         appear: 'appear 250ms ease-out',
         'slide-in': 'slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1)',
         blink: 'blink 1s step-end infinite',
+        hero: 'hero 400ms ease-out both',
         rise: 'rise 350ms cubic-bezier(0.22, 1, 0.36, 1) both',
       },
     },
