@@ -62,7 +62,7 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 
 | Tela | O quê |
 |---|---|
-| Home | menu lateral com **Filmes** e **Séries**; linhas por categoria (novidades, melhores notas e uma por gênero) e o título em foco em destaque no topo. Cada linha carrega mais conforme o foco anda |
+| Home | menu lateral com **Filmes** e **Séries**; linhas por categoria (novidades, melhores notas e uma por gênero) e o título em foco em destaque no topo, com gêneros, nota e sinopse. Cada linha carrega mais conforme o foco anda |
 | Filme | sinopse, nota, gêneros e as cópias disponíveis |
 | Série | abas por temporada e, em cada uma, os episódios com uma ficha por cópia. Pacote de temporada inteira aparece como *Temporada completa* e, ao abrir, mostra a lista de episódios |
 | Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina |

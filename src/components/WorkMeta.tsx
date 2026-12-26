@@ -1,8 +1,12 @@
-import type { WorkDetail } from '../api/types'
+import type { WorkCard } from '../api/types'
 import { StarIcon } from './Icons'
 
-export function WorkMeta({ work }: { work: WorkDetail }) {
-  const parts = [work.year, work.genres.slice(0, 3).join(', ')].filter(Boolean)
+interface Props {
+  work: WorkCard & { votes?: number | null }
+}
+
+export function WorkMeta({ work }: Props) {
+  const parts = [work.year, (work.genres ?? []).slice(0, 3).join(', ')].filter(Boolean)
 
   return (
     <p className="mt-5 flex flex-wrap items-center gap-4 text-2xl text-zinc-300">
@@ -13,7 +17,7 @@ export function WorkMeta({ work }: { work: WorkDetail }) {
         <span className="flex items-center gap-2 font-semibold text-amber-400">
           <StarIcon className="h-6 w-6" />
           {work.rating.toFixed(1)}
-          {work.votes !== null && <span className="ml-2 text-lg font-normal text-zinc-500">({work.votes.toLocaleString('pt-BR')} votos)</span>}
+          {typeof work.votes === 'number' && <span className="ml-2 text-lg font-normal text-zinc-500">({work.votes.toLocaleString('pt-BR')} votos)</span>}
         </span>
       )}
     </p>

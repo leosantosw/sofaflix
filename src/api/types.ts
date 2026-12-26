@@ -8,6 +8,8 @@ export interface WorkCard {
   backdrop: string | null
   logo: string | null
   rating: number | null
+  genres?: string[]
+  overview?: string | null
 }
 
 export interface WorkPage {

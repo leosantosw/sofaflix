@@ -2,7 +2,7 @@ import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spat
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Kind, SearchResult, WorkCard } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
-import { StarIcon } from '../components/Icons'
+import { WorkMeta } from '../components/WorkMeta'
 import { WorkTitle } from '../components/WorkTitle'
 import { CategoryRow } from '../components/CategoryRow'
 import { Message } from '../components/Message'
@@ -10,6 +10,7 @@ import { SideMenu } from '../components/SideMenu'
 import { Spinner } from '../components/Spinner'
 import { HERO_DELAY_MS } from '../config'
 import type { Catalog, Row } from '../hooks/useCatalog'
+import { useHeroWork } from '../hooks/useHeroWork'
 import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
 import { listShift, remToPx } from '../lib/layout'
@@ -73,7 +74,8 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
   const list = useRef<HTMLElement>(null)
   const pointer = usePointerMode()
   const restored = useRef(false)
-  const [hero, setHero] = useState<WorkCard | null>(null)
+  const [heroCard, setHeroCard] = useState<WorkCard | null>(null)
+  const hero = useHeroWork(kind, heroCard)
   const heroTimer = useRef<number | undefined>(undefined)
   const { ref, focusKey } = useFocusable({ focusKey: 'home-content', saveLastFocusedChild: true })
 
@@ -83,7 +85,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
       setActiveRow(rowIndex)
       remember(kind, { rowIndex, categoryId, itemIndex, workId: work.id })
       window.clearTimeout(heroTimer.current)
-      heroTimer.current = window.setTimeout(() => setHero(work), HERO_DELAY_MS)
+      heroTimer.current = window.setTimeout(() => setHeroCard(work), HERO_DELAY_MS)
     },
     [kind],
   )
@@ -143,19 +145,12 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
                   <WorkTitle
                     title={hero.title}
                     logo={hero.logo}
-                    logoClassName="max-h-[9rem] max-w-[32rem]"
+                    logoClassName="max-h-[8rem] max-w-[32rem]"
                     textClassName="line-clamp-2 max-w-5xl text-5xl font-bold leading-tight"
                   />
                 </div>
-                <p className="mt-4 flex items-center gap-4 text-2xl text-zinc-300">
-                  {hero.year && <span>{hero.year}</span>}
-                  {hero.rating !== null && (
-                    <span className="flex items-center gap-2 font-semibold text-amber-400">
-                      <StarIcon className="h-6 w-6" />
-                      {hero.rating.toFixed(1)}
-                    </span>
-                  )}
-                </p>
+                <WorkMeta work={hero} />
+                {hero.overview && <p className="mt-3 line-clamp-3 max-w-5xl text-2xl leading-snug text-zinc-300">{hero.overview}</p>}
               </>
             )}
           </header>
