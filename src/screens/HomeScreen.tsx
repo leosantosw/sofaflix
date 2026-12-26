@@ -2,6 +2,7 @@ import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spat
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Kind, SearchResult, WorkCard } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
+import { OverviewPreview } from '../components/OverviewPreview'
 import { WorkMeta } from '../components/WorkMeta'
 import { WorkTitle } from '../components/WorkTitle'
 import { CategoryRow } from '../components/CategoryRow'
@@ -13,7 +14,7 @@ import type { Catalog, Row } from '../hooks/useCatalog'
 import { useHeroWork } from '../hooks/useHeroWork'
 import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
-import { listShift, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
+import { listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
 import type { OnDemand } from '../hooks/useOnDemand'
@@ -117,7 +118,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
     body = <Message title={LABELS[kind].empty} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
   } else {
     body = (
-      <div className="transition-transform duration-300 ease-out" style={pointer ? undefined : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
+      <div className="transition-transform duration-300 ease-out" style={pointer ? { paddingBottom: `${NEXT_ROW_PEEK_REM}rem` } : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
         {rows.map((row, index) => (
           <CategoryRow
             key={row.id}
@@ -139,7 +140,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
       <div ref={ref} className="absolute inset-y-0 left-[6.5rem] right-0">
         <Backdrop src={hero?.backdrop ?? null} />
         <div className="relative flex h-full flex-col">
-          <header className="flex min-h-0 flex-1 flex-col justify-end px-12 pb-10">
+          <header className="flex min-h-0 flex-1 flex-col justify-end px-12 pb-8">
             {hero && (
               <>
                 <p className="text-lg font-semibold uppercase tracking-widest text-brand">{LABELS[kind].single}</p>
@@ -147,16 +148,16 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
                   <WorkTitle
                     title={hero.title}
                     logo={hero.logo}
-                    logoClassName="max-h-[11rem] max-w-[38rem]"
+                    logoClassName="max-h-[9rem] max-w-[38rem]"
                     textClassName="line-clamp-2 max-w-5xl text-5xl font-bold leading-tight"
                   />
                 </div>
                 <WorkMeta work={hero} />
-                {hero.overview && <p className="mt-6 line-clamp-4 max-w-5xl text-[1.7rem] leading-relaxed text-zinc-300">{hero.overview}</p>}
+                {hero.overview && <OverviewPreview key={hero.id} text={hero.overview} />}
               </>
             )}
           </header>
-          <main ref={list} style={showsRows ? { height: `${ROW_HEIGHT_REM}rem` } : undefined} className={`relative mb-6 min-h-0 ${showsRows ? 'shrink-0' : 'flex-1'} ${pointer ? 'no-scrollbar overflow-y-auto' : 'overflow-hidden'}`}>
+          <main ref={list} style={showsRows ? { height: `${ROW_HEIGHT_REM + NEXT_ROW_PEEK_REM}rem` } : undefined} className={`relative min-h-0 ${showsRows ? 'shrink-0' : 'flex-1'} ${pointer ? 'no-scrollbar overflow-y-auto' : 'overflow-hidden'}`}>
             {body}
           </main>
         </div>

@@ -1,9 +1,6 @@
 import { useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect, useState } from 'react'
-
-const VISIBLE_LINES = 5
-const LINE_HEIGHT_REM = 1.7 * 1.625
-const FADE_MASK = 'linear-gradient(to bottom, black calc(100% - 3rem), transparent)'
+import { observeOverflow, overviewStyle } from '../lib/layout'
 
 function scrollOverview(element: HTMLElement, direction: string) {
   const step = element.clientHeight / 2
@@ -32,10 +29,7 @@ export function Overview({ text }: { text: string }) {
 
   useEffect(() => {
     const element: HTMLParagraphElement | null = ref.current
-    if (!element) return
-    const observer = new ResizeObserver(() => setOverflowing(element.scrollHeight > element.clientHeight + 1))
-    observer.observe(element)
-    return () => observer.disconnect()
+    if (element) return observeOverflow(element, setOverflowing)
   }, [ref])
 
   const updateAtBottom = () => {
@@ -43,13 +37,11 @@ export function Overview({ text }: { text: string }) {
     if (element) setAtBottom(element.scrollTop >= element.scrollHeight - element.clientHeight - 1)
   }
 
-  const mask = overflowing && !atBottom ? FADE_MASK : 'none'
-
   return (
     <p
       ref={ref}
       onScroll={updateAtBottom}
-      style={{ maxHeight: `${LINE_HEIGHT_REM * VISIBLE_LINES}rem`, WebkitMaskImage: mask, maskImage: mask }}
+      style={overviewStyle(overflowing && !atBottom)}
       className={`no-scrollbar mt-6 overflow-y-auto text-[1.7rem] leading-relaxed transition-colors duration-150 ${
         focused ? 'text-zinc-100' : 'text-zinc-300'
       }`}

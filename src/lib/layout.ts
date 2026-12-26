@@ -1,6 +1,16 @@
 export const POSTER_WIDTH_REM = 14
 export const POSTER_GAP_REM = 1.5
 export const ROW_HEIGHT_REM = 27
+export const NEXT_ROW_PEEK_REM = 5.5
+
+const OVERVIEW_LINES = 5
+const OVERVIEW_LINE_REM = 1.7 * 1.625
+const OVERVIEW_FADE = 'linear-gradient(to bottom, black calc(100% - 3rem), transparent)'
+
+export function overviewStyle(faded: boolean) {
+  const mask = faded ? OVERVIEW_FADE : 'none'
+  return { maxHeight: `${OVERVIEW_LINE_REM * OVERVIEW_LINES}rem`, WebkitMaskImage: mask, maskImage: mask }
+}
 
 export const rowShift = (focusedIndex: number) => Math.max(0, focusedIndex - 1) * (POSTER_WIDTH_REM + POSTER_GAP_REM)
 
@@ -14,6 +24,12 @@ export const isNearEnd = (element: HTMLElement, axis: 'x' | 'y') =>
   axis === 'x'
     ? element.scrollLeft + element.clientWidth >= element.scrollWidth - NEAR_END_PX
     : element.scrollTop + element.clientHeight >= element.scrollHeight - NEAR_END_PX
+
+export function observeOverflow(element: HTMLElement, onChange: (overflowing: boolean) => void) {
+  const observer = new ResizeObserver(() => onChange(element.scrollHeight > element.clientHeight + 1))
+  observer.observe(element)
+  return () => observer.disconnect()
+}
 
 export const RESULT_COLUMNS = 4
 export const RESULT_ROW_REM = 25.5 + 2
