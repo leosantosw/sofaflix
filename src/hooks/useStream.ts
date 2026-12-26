@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cancelStream, failureMessage, requestStream, streamErrorMessage, streamStatus } from '../api/debrid'
-import type { StreamStatus, VideoFile, Want } from '../api/types'
+import type { ReadyStream, StreamStatus, VideoFile, Want } from '../api/types'
 import { STREAM_POLL_MS } from '../config'
 
 export type StreamState =
@@ -25,7 +25,7 @@ const choosable = (files: VideoFile[] = [], season?: number) => {
   return inSeason.length ? inSeason : known
 }
 
-export function useStream(onReady: (url: string, file?: VideoFile, files?: VideoFile[]) => void) {
+export function useStream(onReady: (stream: ReadyStream) => void) {
   const [state, setState] = useState<StreamState>({ phase: 'idle' })
   const active = useRef<Request | null>(null)
   const run = useRef(0)
@@ -41,7 +41,7 @@ export function useStream(onReady: (url: string, file?: VideoFile, files?: Video
       const files = choosable(result.files, request.want.season)
       if (request.pick && files.length > 1) return setState({ phase: 'choosing', files })
       setState({ phase: 'idle' })
-      return readyRef.current(result.url, result.file, result.files)
+      return readyRef.current(result)
     }
     if (result.status === 'downloading') {
       setState({ phase: 'downloading', progress: result.progress, eta: result.eta })

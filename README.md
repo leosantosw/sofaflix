@@ -67,10 +67,19 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 | Série | abas por temporada e, em cada uma, os episódios com uma ficha por cópia. Pacote de temporada inteira aparece como *Temporada completa* e, ao abrir, mostra a lista de episódios |
 | Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina |
 | Trailer | botão *Trailer* no detalhe: toca o vídeo do YouTube dentro do app, com os mesmos controles do player |
-| Player | OK pausa, setas voltam/avançam 10 s, Voltar sai |
+| Player | OK pausa, ◀ ▶ voltam/avançam 10 s, ▼ leva aos botões de legenda, áudio e ajustes da legenda, Voltar sai |
 
 O link do vídeo nunca é guardado: ele expira, então cada vez que você assiste o
 app pede um novo.
+
+**Legendas.** O menu junta duas origens: as embutidas no vídeo, que a TV só mostra
+pelo serviço `com.webos.media` (não aparecem em `video.textTracks`), e os `.srt`/`.vtt`
+do torrent, que o servidor manda em `subtitles` e entram como `<track>`. Se o arquivo
+não puder ser baixado pelo app, a TV baixa por conta própria. A TV desenha a embutida
+com escala própria, então cada nível de tamanho e posição em `src/lib/subtitles/style.ts`
+tem dois valores: `css` e `native` (em posição, `native` maior sobe a legenda). Ela só
+informa o idioma da faixa: com duas em português, o menu numera. Legenda em imagem
+(PGS/VobSub) e `.ass` não são suportadas.
 
 **Navegação.** Setas movem o foco; ◀ no começo de uma linha abre o menu lateral,
 ▶ volta ao conteúdo. A home lembra onde você estava em Filmes e em Séries.

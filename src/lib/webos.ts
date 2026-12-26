@@ -36,3 +36,16 @@ export function lunaCall(uri: string, params: object = {}, timeoutMs = CALL_TIME
     bridge.call(uri, JSON.stringify(params))
   })
 }
+
+export function lunaSubscribe(uri: string, params: object, onMessage: (message: Record<string, unknown>) => void) {
+  const Bridge = window.PalmServiceBridge
+  if (!Bridge) return () => undefined
+
+  const bridge = new Bridge()
+  bridge.onservicecallback = (message) => onMessage(JSON.parse(message) as Record<string, unknown>)
+  bridge.call(uri, JSON.stringify({ ...params, subscribe: true }))
+  return () => {
+    bridge.onservicecallback = null
+    bridge.cancel?.()
+  }
+}

@@ -170,3 +170,20 @@ export function SpaceIcon({ className = 'h-7 w-7' }: IconProps) {
     </svg>
   )
 }
+
+export function SubtitlesIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="M6 12h3M13 12h5M6 16h7M17 16h1" />
+    </svg>
+  )
+}
+
+export function TextSizeIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M2 19 7.5 5 13 19M4 14h7M15 19l3.5-9L22 19M16.2 16h4.6" />
+    </svg>
+  )
+}

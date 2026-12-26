@@ -82,13 +82,30 @@ export interface VideoFile {
   episode: number | null
 }
 
+export interface SubtitleFile {
+  id: number
+  name: string
+  url: string
+  language: string | null
+  format: 'srt' | 'vtt'
+  forced: boolean
+  hearingImpaired: boolean
+}
+
+export interface ReadyStream {
+  url: string
+  file?: VideoFile
+  files?: VideoFile[]
+  subtitles?: SubtitleFile[]
+}
+
 export interface Want {
   season?: number
   episode?: number
 }
 
 export type StreamStatus =
-  | { status: 'ready'; url: string; file?: VideoFile; files?: VideoFile[] }
+  | ({ status: 'ready' } & ReadyStream)
   | { status: 'downloading'; progress: number; eta: number | null }
   | { status: 'queued' }
   | { status: 'failed'; reason?: string; files?: VideoFile[] }

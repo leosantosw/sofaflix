@@ -27,6 +27,13 @@ export function languageName(code: string | null | undefined) {
   return canonical ? LANGUAGES[canonical].name : null
 }
 
+const SUBTITLE_PRIORITY = ['pt-br', 'pt', 'pt-pt', 'en']
+
+export const subtitleRank = (code: string | null | undefined) => {
+  const rank = SUBTITLE_PRIORITY.indexOf(canonicalLanguage(code) ?? '')
+  return rank === -1 ? SUBTITLE_PRIORITY.length : rank
+}
+
 const PORTUGUESE_PRIORITY = ['pt-br', 'pt', 'pt-pt']
 
 export const portugueseRank = (code: string | null | undefined) => {

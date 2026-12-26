@@ -40,8 +40,8 @@ export default function App() {
   const cancelExit = useCallback(() => setExiting(false), [])
 
   if (route.screen === 'player') {
-    const { url, title, subtitle, resume, startAt } = route
-    return <PlayerScreen url={url} title={title} subtitle={subtitle} resume={resume} startAt={startAt} onExit={back} />
+    const { url, title, subtitle, subtitles, resume, startAt } = route
+    return <PlayerScreen url={url} title={title} subtitle={subtitle} subtitles={subtitles} resume={resume} startAt={startAt} onExit={back} />
   }
 
   if (route.screen === 'detail') {

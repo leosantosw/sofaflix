@@ -1,6 +1,6 @@
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Torrent, VideoFile } from '../api/types'
+import type { Torrent } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
 import { DetailInfo } from '../components/DetailInfo'
 import { EpisodeRow } from '../components/EpisodeRow'
@@ -62,7 +62,7 @@ export function SeriesScreen({ id, onPlay }: Props) {
 
   const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? seasons[0]
 
-  const stream = useStream((url, file?: VideoFile, files?: VideoFile[]) => {
+  const stream = useStream(({ url, file, files, subtitles }) => {
     const current = playing.current
     if (!work || !current) return
     const season = present(file?.season) ?? current.season
@@ -75,6 +75,7 @@ export function SeriesScreen({ id, onPlay }: Props) {
       title: work.title,
       subtitle: parts.filter(Boolean).join(' · ') || null,
       startAt: current.startAt,
+      subtitles,
       resume: {
         kind: 'series',
         workId: id,
