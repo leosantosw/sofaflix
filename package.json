@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "package": "npm run build && node scripts/package.mjs",
     "tv:install": "ares-install -d tv out/com.trackerindexer.tv_1.0.0_all.ipk",
+    "tv:deploy": "npm run package && node scripts/deploy.mjs && npm run tv:launch",
     "tv:launch": "ares-launch -d tv com.trackerindexer.tv",
     "tv:inspect": "ares-inspect -d tv com.trackerindexer.tv"
   },

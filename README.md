@@ -38,11 +38,20 @@ Uma vez só:
 A cada versão:
 
 ```bash
+npm run tv:deploy    # build, envio por SSH, instalação e abertura do app
+```
+
+Ou passo a passo:
+
+```bash
 npm run package      # gera out/com.trackerindexer.tv_1.0.0_all.ipk
 npm run tv:install
 npm run tv:launch
 npm run tv:inspect   # DevTools do app rodando na TV
 ```
+
+O `tv:deploy` usa o `ssh` do sistema e a TV cadastrada como `tv` no `ares`. Serve de
+alternativa quando o `tv:install` falha com `Unable to exec`.
 
 No `.env` da TV, `VITE_API_URL` precisa do **IP do PC** na rede
 (`http://192.168.0.10:3000`), nunca `localhost` — para a TV, localhost é ela

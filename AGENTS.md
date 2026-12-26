@@ -8,7 +8,7 @@ Rules for any agent (or person) working in this repository.
 - This is the **webOS TV app** (LG TV) that consumes the `tracker-indexer` API. It is a front-end only; there is no backend here.
 - Spatial (remote-control) navigation via `@noriginmedia/norigin-spatial-navigation`. Target resolution is 1920x1080.
 - Scripts: `npm run dev` (browser dev server), `npm run build` (`tsc -b` + `vite build`), `npm run lint` (oxlint), `npm run preview`, `npm run package` (build + pack `.ipk`).
-- On-device: `npm run tv:install | tv:launch | tv:inspect` (requires `ares` CLI and a TV registered as `tv`).
+- On-device: `npm run tv:deploy` (build + install over SSH + launch) or `npm run tv:install | tv:launch | tv:inspect` (requires `ares` CLI and a TV registered as `tv`).
 - Server address and token come from `.env` (`VITE_API_URL`, `VITE_API_TOKEN`); see `.env.example`. `.env` is git-ignored and must never be committed.
 
 A task is only done when `npm run lint` and `npm run build` pass and the change was checked by actually running it (in the browser via `npm run dev`, or on the TV via `npm run package` + `tv:install`).
