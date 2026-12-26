@@ -13,7 +13,7 @@ import type { Catalog, Row } from '../hooks/useCatalog'
 import { useHeroWork } from '../hooks/useHeroWork'
 import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
-import { listShift, remToPx } from '../lib/layout'
+import { listShift, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
 import type { OnDemand } from '../hooks/useOnDemand'
@@ -102,6 +102,8 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
     setFocus(restoreTarget(kind, rows, saved) ?? menuKey(kind))
   }, [status, kind, rows, saved])
 
+  const showsRows = status === 'ready' && rows.length > 0
+
   let body
   if (status === 'error') {
     body = <Message title="Não foi possível carregar o catálogo" detail={error ?? undefined} action={{ label: 'Tentar de novo', onPress: retry }} />
@@ -137,24 +139,24 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
       <div ref={ref} className="absolute inset-y-0 left-[6.5rem] right-0">
         <Backdrop src={hero?.backdrop ?? null} />
         <div className="relative flex h-full flex-col">
-          <header className="flex h-[34%] shrink-0 flex-col justify-end px-12 pb-6">
+          <header className="flex min-h-0 flex-1 flex-col justify-end px-12 pb-10">
             {hero && (
               <>
                 <p className="text-lg font-semibold uppercase tracking-widest text-brand">{LABELS[kind].single}</p>
-                <div className="mt-2">
+                <div className="mt-4">
                   <WorkTitle
                     title={hero.title}
                     logo={hero.logo}
-                    logoClassName="max-h-[8rem] max-w-[32rem]"
+                    logoClassName="max-h-[11rem] max-w-[38rem]"
                     textClassName="line-clamp-2 max-w-5xl text-5xl font-bold leading-tight"
                   />
                 </div>
                 <WorkMeta work={hero} />
-                {hero.overview && <p className="mt-3 line-clamp-3 max-w-5xl text-2xl leading-snug text-zinc-300">{hero.overview}</p>}
+                {hero.overview && <p className="mt-6 line-clamp-4 max-w-5xl text-[1.7rem] leading-relaxed text-zinc-300">{hero.overview}</p>}
               </>
             )}
           </header>
-          <main ref={list} className={`relative min-h-0 flex-1 ${pointer ? 'no-scrollbar overflow-y-auto' : 'overflow-hidden'}`}>
+          <main ref={list} style={showsRows ? { height: `${ROW_HEIGHT_REM}rem` } : undefined} className={`relative mb-6 min-h-0 ${showsRows ? 'shrink-0' : 'flex-1'} ${pointer ? 'no-scrollbar overflow-y-auto' : 'overflow-hidden'}`}>
             {body}
           </main>
         </div>
