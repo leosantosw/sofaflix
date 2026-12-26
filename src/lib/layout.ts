@@ -1,6 +1,6 @@
-export const POSTER_WIDTH_REM = 15.5
+export const POSTER_WIDTH_REM = 16.25
 export const POSTER_GAP_REM = 1.5
-export const ROW_HEIGHT_REM = 29.25
+export const ROW_HEIGHT_REM = 29.75
 export const NEXT_ROW_PEEK_REM = 4.75
 
 const OVERVIEW_LINES = 5
