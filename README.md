@@ -111,10 +111,10 @@ src/
 ├─ config.ts       endereço da API, token e ajustes de ritmo
 ├─ api/            catálogo (filmes e séries), debrid e tipos
 ├─ hooks/          catálogo por tipo, detalhe e o fluxo de assistir
-│  └─ player/      vídeo, ponte do trailer, teclas e visibilidade dos controles
+│  └─ player/      vídeo, legendas, áudio, menu, teclas e visibilidade dos controles; ponte do trailer
 ├─ lib/            episódios por temporada, formatação e medidas do layout
 ├─ navigation/     teclas do controle, Voltar, chaves de foco e memória da home
 ├─ components/     menu, pôster, linha, cópias, temporadas, episódios, overlays
-│  └─ player/      controles do player: barra, dicas de teclas
+│  └─ player/      controles do player: barra, botões, menus de legenda e áudio, tela de erro
 └─ screens/        Home, Filme, Série e Player
 ```

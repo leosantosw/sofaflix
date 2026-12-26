@@ -1,13 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import type { TrackOption } from '../../hooks/player/usePlayerMenu'
 import { CheckIcon } from '../Icons'
 import { SidePanel } from './SidePanel'
-
-export interface TrackOption {
-  id: string
-  name: string
-  detail: string | null
-  enabled: boolean
-}
 
 interface Pointer {
   onHighlight: (position: number) => void
