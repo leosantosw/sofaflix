@@ -13,18 +13,24 @@ interface Props {
   kind: Kind
   row: Row
   rowIndex: number
+  mounted: boolean
   initialIndex: number
   onSelect: (work: WorkCard) => void
   onFocusItem: (rowIndex: number, categoryId: string, index: number, work: WorkCard) => void
   onNearEnd: (categoryId: string) => void
 }
 
-export const CategoryRow = memo(function CategoryRow({ kind, row, rowIndex, initialIndex, onSelect, onFocusItem, onNearEnd }: Props) {
+export const CategoryRow = memo(function CategoryRow({ kind, row, rowIndex, mounted, initialIndex, onSelect, onFocusItem, onNearEnd }: Props) {
   const [focusedIndex, setFocusedIndex] = useState(initialIndex)
   const focusedRef = useRef(initialIndex)
   const track = useRef<HTMLDivElement>(null)
   const pointer = usePointerMode()
-  const { ref, focusKey } = useFocusable({ focusKey: `row-${kind}-${row.id}`, saveLastFocusedChild: true })
+  const focusedWork = row.items[focusedIndex]
+  const { ref, focusKey } = useFocusable({
+    focusKey: `row-${kind}-${row.id}`,
+    saveLastFocusedChild: true,
+    preferredChildFocusKey: focusedWork && posterKey(kind, row.id, focusedWork.id),
+  })
   const count = row.items.length
 
   const onFocused = useCallback(
@@ -49,28 +55,30 @@ export const CategoryRow = memo(function CategoryRow({ kind, row, rowIndex, init
     <FocusContext.Provider value={focusKey}>
       <section ref={ref} className="pt-2" style={{ height: `${ROW_HEIGHT_REM}rem` }}>
         <h2 className="mb-2 px-12 text-2xl font-semibold text-zinc-300">{row.title}</h2>
-        <div className="group relative ml-10">
-          <div ref={track} onScroll={pointer ? onScroll : undefined} className={`px-2 py-3 ${pointer ? 'no-scrollbar overflow-x-auto' : 'overflow-hidden'}`}>
-            <div
-              className="flex gap-6 transition-transform duration-300 ease-out"
-              style={pointer ? undefined : { transform: `translate3d(-${rowShift(focusedIndex)}rem, 0, 0)` }}
-            >
-              {row.items.map((work, index) => (
-                <PosterCard
-                  key={work.id}
-                  work={work}
-                  index={index}
-                  focusKey={posterKey(kind, row.id, work.id)}
-                  progress={row.extras?.[work.id]?.progress}
-                  badge={row.extras?.[work.id]?.badge}
-                  onSelect={onSelect}
-                  onFocused={onFocused}
-                />
-              ))}
+        {mounted && (
+          <div className="group relative ml-10">
+            <div ref={track} onScroll={pointer ? onScroll : undefined} className={`px-2 py-3 ${pointer ? 'no-scrollbar overflow-x-auto' : 'overflow-hidden'}`}>
+              <div
+                className="flex gap-6 transition-transform duration-300 ease-out"
+                style={pointer ? undefined : { transform: `translate3d(-${rowShift(focusedIndex)}rem, 0, 0)` }}
+              >
+                {row.items.map((work, index) => (
+                  <PosterCard
+                    key={work.id}
+                    work={work}
+                    index={index}
+                    focusKey={posterKey(kind, row.id, work.id)}
+                    progress={row.extras?.[work.id]?.progress}
+                    badge={row.extras?.[work.id]?.badge}
+                    onSelect={onSelect}
+                    onFocused={onFocused}
+                  />
+                ))}
+              </div>
             </div>
+            {pointer && <ScrollArrows track={track} />}
           </div>
-          {pointer && <ScrollArrows track={track} />}
-        </div>
+        )}
       </section>
     </FocusContext.Provider>
   )

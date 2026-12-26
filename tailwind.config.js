@@ -6,6 +6,10 @@ export default {
       colors: {
         brand: '#12b76a',
       },
+      backgroundImage: {
+        'backdrop-shade':
+          'linear-gradient(to top, rgb(9 9 11), rgb(9 9 11 / 0.4), rgb(9 9 11 / 0)), linear-gradient(to right, rgb(9 9 11), rgb(9 9 11 / 0.8), rgb(9 9 11 / 0))',
+      },
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '0.6' } },
         appear: { from: { opacity: '0' }, to: { opacity: '1' } },

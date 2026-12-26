@@ -9,13 +9,13 @@ import { CategoryRow } from '../components/CategoryRow'
 import { Message } from '../components/Message'
 import { SideMenu } from '../components/SideMenu'
 import { Spinner } from '../components/Spinner'
-import { HERO_DELAY_MS } from '../config'
+import { HOME_HERO_DELAY_MS, ROW_SETTLE_MS } from '../config'
 import type { Catalog, Row } from '../hooks/useCatalog'
 import { useHeroWork } from '../hooks/useHeroWork'
 import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
 import { preloadImage } from '../lib/preloadImage'
-import { listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
+import { isRowMounted, listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
 import type { OnDemand } from '../hooks/useOnDemand'
@@ -73,6 +73,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
   const [saved] = useState(() => recall(kind))
   const [activeRow, setActiveRow] = useState(saved?.rowIndex ?? 0)
   const activeRowRef = useRef(activeRow)
+  const [settledRow, setSettledRow] = useState(activeRow)
   const list = useRef<HTMLElement>(null)
   const pointer = usePointerMode()
   const restored = useRef(false)
@@ -92,12 +93,17 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
       heroTimer.current = window.setTimeout(async () => {
         await preloadImage(work.logo)
         if (nextHero.current === work) setHeroCard(work)
-      }, HERO_DELAY_MS)
+      }, HOME_HERO_DELAY_MS)
     },
     [kind],
   )
 
   useEffect(() => () => window.clearTimeout(heroTimer.current), [])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettledRow(activeRow), ROW_SETTLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [activeRow])
 
   useLayoutEffect(() => {
     if (list.current) list.current.scrollTop = pointer ? remToPx(listShift(activeRowRef.current)) : 0
@@ -124,13 +130,14 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
     body = <Message title={LABELS[kind].empty} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
   } else {
     body = (
-      <div className="transition-transform duration-300 ease-out" style={pointer ? { paddingBottom: `${NEXT_ROW_PEEK_REM}rem` } : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
+      <div className="transition-transform duration-300 ease-out will-change-transform" style={pointer ? { paddingBottom: `${NEXT_ROW_PEEK_REM}rem` } : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
         {rows.map((row, index) => (
           <CategoryRow
             key={row.id}
             kind={kind}
             row={row}
             rowIndex={index}
+            mounted={pointer || isRowMounted(index, activeRow, settledRow)}
             initialIndex={saved?.rowIndex === index ? saved.itemIndex : 0}
             onSelect={onOpen}
             onFocusItem={onFocusItem}

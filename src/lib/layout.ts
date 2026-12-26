@@ -12,6 +12,9 @@ export function overviewStyle(faded: boolean) {
   return { maxHeight: `${OVERVIEW_LINE_REM * OVERVIEW_LINES}rem`, WebkitMaskImage: mask, maskImage: mask }
 }
 
+export const isRowMounted = (rowIndex: number, activeRow: number, settledRow: number) =>
+  rowIndex === 0 || Math.abs(rowIndex - activeRow) <= 1 || Math.abs(rowIndex - settledRow) <= 2
+
 export const rowShift = (focusedIndex: number) => Math.max(0, focusedIndex - 1) * (POSTER_WIDTH_REM + POSTER_GAP_REM)
 
 export const listShift = (activeRow: number) => activeRow * ROW_HEIGHT_REM

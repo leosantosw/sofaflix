@@ -25,11 +25,10 @@ export const Backdrop = memo(function Backdrop({ src }: { src: string | null }) 
           alt=""
           decoding="async"
           onLoad={() => setVisibleId(layer.id)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out ${layer.id === visibleId ? 'opacity-60' : 'opacity-0'}`}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity will-change-[opacity] duration-500 ease-out ${layer.id === visibleId ? 'opacity-60' : 'opacity-0'}`}
         />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
+      <div className="absolute inset-0 bg-backdrop-shade will-change-transform" />
     </div>
   )
 })

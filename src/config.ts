@@ -10,6 +10,8 @@ export const BUFFER_IDLE_MS = 4000
 export const STUCK_RELOAD_MS = 20000
 export const RETRY_DELAYS_MS = [2000, 5000, 10000]
 export const HERO_DELAY_MS = 220
+export const HOME_HERO_DELAY_MS = 350
+export const ROW_SETTLE_MS = 700
 export const KEY_THROTTLE_MS = 90
 
 export const PREVIEW_SIZE = 12
