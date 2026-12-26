@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Baseline Ellipsis';
+  src: local('Droid Sans'), local('DroidSans');
+  unicode-range: U+2026;
+}
+
 @layer base {
   html {
     font-size: min(calc(100vw / 120), calc(100vh / 67.5));
