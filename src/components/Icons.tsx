@@ -139,8 +139,8 @@ export function CheckIcon({ className = 'h-6 w-6' }: IconProps) {
 
 export function StarIcon({ className = 'h-6 w-6' }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11a.56.56 0 0 0 .47.34l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 0 0-.18.56l1.28 5.39a.56.56 0 0 1-.84.61l-4.73-2.89a.56.56 0 0 0-.58 0l-4.73 2.89a.56.56 0 0 1-.84-.61l1.28-5.39a.56.56 0 0 0-.18-.56l-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44a.56.56 0 0 0 .47-.34z" />
+    <svg {...stroke} strokeWidth={3.5} fill="currentColor" className={className}>
+      <path d="M12.00 3.70L14.88 8.74L20.56 9.92L16.66 14.21L17.29 19.98L12.00 17.60L6.71 19.98L7.34 14.21L3.44 9.92L9.12 8.74Z" />
     </svg>
   )
 }

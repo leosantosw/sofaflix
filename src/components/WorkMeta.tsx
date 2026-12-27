@@ -14,8 +14,8 @@ export function WorkMeta({ work }: Props) {
         <span key={String(part)}>{part}</span>
       ))}
       {work.rating !== null && (
-        <span className="flex items-center gap-2 font-semibold text-amber-400">
-          <StarIcon className="h-6 w-6" />
+        <span className="flex items-center gap-2.5 font-semibold text-zinc-100">
+          <StarIcon className="h-[1.375rem] w-[1.375rem] text-amber-400" />
           {work.rating.toFixed(1)}
           {typeof work.votes === 'number' && <span className="ml-2 text-xl font-normal text-zinc-500">({work.votes.toLocaleString('pt-BR')} votos)</span>}
         </span>
