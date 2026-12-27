@@ -244,6 +244,11 @@ src/
 └─ screens/        Home, Filme, Série e Player
 ```
 
+## Aviso
+
+O Sofáflix é só a interface e o servidor é só um indexador. Nenhum vídeo é
+armazenado ou distribuído por este projeto.
+
 ## Créditos
 
 Capas, sinopses, elenco e fotos vêm da [TMDB](https://www.themoviedb.org), e os
