@@ -8,6 +8,11 @@
   unicode-range: U+2026;
 }
 
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('./assets/fonts/bebas-neue.woff2') format('woff2');
+}
+
 @layer base {
   html {
     font-size: min(calc(100vw / 120), calc(100vh / 67.5));

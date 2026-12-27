@@ -161,7 +161,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
                     title={hero.title}
                     logo={hero.logo}
                     logoClassName="max-h-[9rem] max-w-[38rem]"
-                    textClassName="line-clamp-2 max-w-5xl text-5xl font-bold leading-tight"
+                    textClassName="line-clamp-2 max-w-5xl font-title text-[4rem] leading-[1.1]"
                   />
                 </div>
                 <WorkMeta work={hero} />

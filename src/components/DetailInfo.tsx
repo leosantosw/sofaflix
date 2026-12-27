@@ -32,7 +32,7 @@ export function DetailInfo({ work, actions }: Props) {
         title={work.title}
         logo={work.logo}
         logoClassName="max-h-[12rem] max-w-[34rem]"
-        textClassName="line-clamp-3 text-5xl font-bold leading-tight"
+        textClassName="line-clamp-3 font-title text-[4rem] leading-[1.1]"
       />
       <WorkMeta work={work} />
       {work.overview && <Overview key={work.id} text={work.overview} />}

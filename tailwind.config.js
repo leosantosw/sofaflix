@@ -6,6 +6,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        title: ['"Bebas Neue"', ...defaultTheme.fontFamily.sans],
         sans: ['"Baseline Ellipsis"', ...defaultTheme.fontFamily.sans],
       },
       colors: {
