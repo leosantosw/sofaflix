@@ -18,10 +18,9 @@ export function VersionsButton({ copies, onPress }: Props) {
   const [best] = copies
 
   return (
-    <div className="flex h-12 items-center gap-5 px-20 text-xl text-zinc-400">
+    <div ref={ref} className="flex h-12 items-center gap-5 px-20 text-xl text-zinc-400">
       {several && (
         <button
-          ref={ref}
           type="button"
           onClick={onPress}
           onMouseEnter={() => focusSelf()}
