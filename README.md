@@ -94,7 +94,7 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 
 | Tela | O quê |
 |---|---|
-| Abertura | logo do app enquanto a home carrega: `splash.png` (mostrada pela TV) e a mesma arte no `index.html`, que some quando a lista está pronta |
+| Abertura | logo e nome do app enquanto a home carrega: `splash.png` (mostrada pela TV) e a mesma arte no `index.html`, que some quando a lista está pronta |
 | Home | menu lateral com **Filmes** e **Séries**; linhas por categoria (novidades, melhores notas e uma por gênero) e o título em foco em destaque no topo, com gêneros, nota e sinopse. Cada linha carrega mais conforme o foco anda |
 | Filme | sinopse, nota e gêneros; *Assistir* toca a melhor cópia (em cache, depois dublada ou dual áudio, depois 1080p), *Mais opções* lista todas e, abaixo, vêm o elenco e *Mais como este*, com filmes parecidos |
 | Série | botões em linha, abas por temporada e os episódios em cartões com foto, nome e duração. OK toca a melhor cópia (na hora, dublada, 1080p) e, com mais de uma, *N versões* abre a lista para trocar. Pacote de temporada vira os episódios já lançados; sem a lista da TMDB, fica o cartão *Temporada completa*. Abaixo, ▼ mostra o elenco |
