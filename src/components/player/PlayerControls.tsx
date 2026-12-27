@@ -71,17 +71,16 @@ export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekA
         {subtitle && <p className="mt-2 text-2xl text-zinc-400">{subtitle}</p>}
 
         <div {...hover} className={reachable}>
-          <div className="mt-8">
-            <SeekBar current={current} duration={duration} buffered={buffered} active={visible && seekActive} onSeek={pointer?.onSeek} />
+          <div className="mt-6 flex items-center gap-7 text-xl font-semibold tabular-nums">
+            <span className="shrink-0">{clock(current)}</span>
+            <div className="min-w-0 flex-1">
+              <SeekBar current={current} duration={duration} buffered={buffered} active={visible && seekActive} onSeek={pointer?.onSeek} />
+            </div>
+            <span className="shrink-0 text-zinc-400">{duration > 0 ? `-${clock(Math.max(0, duration - current))}` : clock(NaN)}</span>
           </div>
 
           <div className="mt-4 flex min-h-16 items-center justify-between">
-            <div className="flex items-center gap-6">
-              {pointer?.leading}
-              <p className="text-xl font-semibold tabular-nums text-zinc-300">
-                {clock(current)} <span className="text-zinc-500">/ {clock(duration)}</span>
-              </p>
-            </div>
+            <div>{pointer?.leading}</div>
             {actions}
           </div>
         </div>
