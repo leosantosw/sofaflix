@@ -85,7 +85,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
     if (ending && next) prepareStream(next.hash, { season: next.season, episode: next.episode })
   }, [ending, next])
 
-  const introEnd = skip.offer?.kind === 'intro' ? skip.offer.to : null
+  const introEnd = skip.offer?.kind === 'intro' && skip.offer.started ? skip.offer.to : null
   const introPending = useRef(skipIntro)
   useEffect(() => {
     if (introEnd === null || !introPending.current) return

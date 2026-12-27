@@ -1,10 +1,11 @@
 import type { EpisodeSegments } from '../api/segments'
 
 const LAST_SECONDS = 20
+const INTRO_AHEAD_S = 15
 const SAME_CUT_S = 60
 const NEARLY_OVER_S = 1
 
-export type SkipOffer = { kind: 'intro' | 'credits'; to: number } | { kind: 'next'; auto: boolean }
+export type SkipOffer = { kind: 'intro'; to: number; started: boolean } | { kind: 'credits'; to: number } | { kind: 'next'; auto: boolean }
 
 interface Moment {
   segments: EpisodeSegments | null
@@ -22,7 +23,9 @@ export function skipOffer({ segments, current, duration, hasNext }: Moment): Ski
   if (duration <= 0) return null
 
   const intro = segments?.intro
-  if (intro && current >= intro.start && current < intro.end - NEARLY_OVER_S) return { kind: 'intro', to: intro.end }
+  if (intro && current >= intro.start - INTRO_AHEAD_S && current < intro.end - NEARLY_OVER_S) {
+    return { kind: 'intro', to: intro.end, started: current >= intro.start }
+  }
 
   const credits = creditsOf(segments, duration)
   if (credits && current >= credits.start) {

@@ -73,7 +73,7 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 O link do vídeo nunca é guardado: ele expira, então cada vez que você assiste o
 app pede um novo.
 
-**Abertura e créditos.** Quando um episódio começa a partir do anterior, a abertura é pulada sozinha. O link do próximo é pedido
+**Abertura e créditos.** *Pular abertura* aparece com o vídeo já tocando, até 15 s antes dela. Quando um episódio começa a partir do anterior, a abertura é pulada sozinha. O link do próximo é pedido
 assim que os créditos começam (`src/lib/preparedStream.ts`). Os tempos vêm do servidor (`/api/series/:id/segments`) e as regras ficam em
 `src/lib/skip.ts`. A contagem só acontece quando os créditos vão até o fim do episódio: havendo cena depois,
 o botão é *Pular créditos*; sem marcação, ou se o vídeo tiver outra duração, *Próximo episódio* aparece nos
