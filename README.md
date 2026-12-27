@@ -137,8 +137,8 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 |---|---|
 | Abertura | logo e nome do app enquanto a home carrega: `splash.png` (mostrada pela TV) e a mesma arte no `index.html`, que some quando a lista está pronta |
 | Home | menu lateral com **Filmes** e **Séries**; linhas por categoria (novidades, melhores notas e uma por gênero) e o título em foco em destaque no topo, com gêneros, nota e sinopse. Cada linha carrega mais conforme o foco anda |
-| Filme | sinopse, nota e gêneros; *Assistir* toca a melhor cópia (em cache, depois dublada ou dual áudio, depois 1080p), *Mais opções* lista todas e, abaixo, vêm o elenco e *Mais como este*, com filmes parecidos |
-| Série | botões em linha, abas por temporada e os episódios em cartões com foto, nome e duração. OK toca a melhor cópia (na hora, dublada, 1080p) e, com mais de uma, *N versões* abre a lista para trocar. Pacote de temporada vira os episódios já lançados; sem a lista da TMDB, fica o cartão *Temporada completa*. Abaixo, ▼ mostra o elenco |
+| Filme | sinopse, nota e gêneros; *Assistir* toca a melhor cópia (em cache, depois dublada ou dual áudio, depois a que cabe na conexão), *Mais opções* lista todas e, abaixo, vêm o elenco e *Mais como este*, com filmes parecidos |
+| Série | botões em linha, abas por temporada e os episódios em cartões com foto, nome e duração. OK toca a melhor cópia (na hora, dublada, que cabe na conexão) e, com mais de uma, *N versões* abre a lista para trocar. Pacote de temporada vira os episódios já lançados; sem a lista da TMDB, fica o cartão *Temporada completa*. Abaixo, ▼ mostra o elenco |
 | Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina |
 | Trailer | botão *Trailer* no detalhe: toca o vídeo do YouTube dentro do app, com os mesmos controles do player |
 | Player | OK pausa, ◀ ▶ voltam/avançam 10 s, ▼ leva aos botões de legenda, áudio e ajustes da legenda, Voltar sai. Em série, *Pular abertura* e, nos créditos, *Próximo episódio*, que começa sozinho em 10 s (Voltar cancela) |
@@ -155,6 +155,19 @@ assim que os créditos começam (`src/lib/preparedStream.ts`). Os tempos vêm do
 `src/lib/skip.ts`. A contagem só acontece quando os créditos vão até o fim do episódio: havendo cena depois,
 o botão é *Pular créditos*; sem marcação, ou se o vídeo tiver outra duração, *Próximo episódio* aparece nos
 últimos 20 s e o próximo só começa quando o atual termina.
+
+</details>
+
+<details>
+<summary><b>Conexão e buffer</b></summary>
+<br>
+
+O player mede a velocidade enquanto o buffer enche e guarda a média por 3 dias
+(`src/lib/connection.ts`). Com ela, *Assistir* escolhe a maior cópia que roda com folga: menor na
+conexão lenta, maior na rápida, até 20 Mbps (uns 18 GB em 2 h). Cópia 4K fica por
+último: a TV Full HD não abre. A reserva antes de tocar também
+se adapta (`src/lib/reserve.ts`): 2 s quando sobra conexão e até 10 s quando falta, sem passar do que
+cabe na memória da TV. Os limites ficam em `src/config.ts`.
 
 </details>
 
@@ -238,7 +251,7 @@ src/
 ├─ api/            catálogo (filmes e séries), debrid e tipos
 ├─ hooks/          catálogo por tipo, detalhe e o fluxo de assistir
 │  └─ player/      vídeo, legendas, áudio, menu, teclas e visibilidade dos controles; ponte do trailer
-├─ lib/            episódios por temporada, escolha da cópia, home guardada, formatação e medidas do layout
+├─ lib/            episódios por temporada, escolha da cópia, conexão e reserva do vídeo, home guardada, formatação e medidas do layout
 ├─ navigation/     teclas do controle, Voltar, chaves de foco, medidas para o foco e memória da home
 ├─ components/     menu, pôster, linha, cópias, temporadas, episódios, overlays
 │  └─ player/      controles do player: barra, botões, menus de legenda e áudio, tela de erro

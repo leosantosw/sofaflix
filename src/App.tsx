@@ -59,7 +59,7 @@ export default function App() {
 
   function renderScreen() {
     if (route.screen === 'player') {
-      const { url, title, subtitle, subtitles, resume, startAt, skipIntro } = route
+      const { url, title, subtitle, subtitles, resume, startAt, size, skipIntro } = route
       return (
         <PlayerScreen
           url={url}
@@ -68,6 +68,7 @@ export default function App() {
           subtitles={subtitles}
           resume={resume}
           startAt={startAt}
+          size={size}
           skipIntro={skipIntro}
           onReady={uncover}
           onExit={back}

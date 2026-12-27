@@ -38,6 +38,7 @@ export interface NowPlaying {
   subtitles?: SubtitleFile[]
   resume?: ResumeTarget
   startAt?: number
+  size?: number | null
   skipIntro?: boolean
 }
 
@@ -48,7 +49,7 @@ interface Props extends NowPlaying {
   onNext: (next: EpisodeRef) => void
 }
 
-export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, skipIntro = false, onReady, onExit, onNext }: Props) {
+export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, size, skipIntro = false, onReady, onExit, onNext }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const desktop = !isWebOS()
@@ -63,7 +64,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
     progress.finish()
     onNext(next)
   }
-  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, onEnded: playNext, refreshUrl: refresherFor(resume) })
+  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, size, onEnded: playNext, refreshUrl: refresherFor(resume) })
   const audio = useAudioTracks(ref, url)
   const subtitles = useSubtitles(ref, url, files)
   const hud = usePlayerHud(state.playing)

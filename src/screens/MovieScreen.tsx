@@ -45,7 +45,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const { resume, forget } = useResumeEntry('movie', id)
   const [choosing, setChoosing] = useState(false)
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
-  const stream = useStream(({ url, subtitles }) => {
+  const stream = useStream(({ url, file, subtitles }) => {
     const pick = chosen.current
     if (!work || !pick) return
     const subtitle = [work.year, pick.resolution].filter(Boolean).join(' · ') || null
@@ -53,6 +53,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
       title: work.title,
       subtitle,
       startAt: pick.startAt,
+      size: file?.size,
       subtitles,
       resume: { kind: 'movie', workId: id, title: work.title, poster: work.poster, backdrop: work.backdrop, logo: work.logo, hash: pick.hash, season: null, episode: null, label: subtitle },
     })

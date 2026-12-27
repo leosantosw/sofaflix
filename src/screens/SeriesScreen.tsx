@@ -97,6 +97,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
       title: work.title,
       subtitle: parts.filter(Boolean).join(' · ') || null,
       startAt: current.startAt,
+      size: file?.size,
       skipIntro: current.skipIntro,
       subtitles,
       resume: {

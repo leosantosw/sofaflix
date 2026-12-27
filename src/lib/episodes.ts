@@ -123,10 +123,11 @@ export function episodeItems({ packs, episodes }: Season, infos: EpisodeInfo[]):
 
   const items: EpisodeItem[] = [...new Set([...own.keys(), ...inPacks])]
     .sort((a, b) => a - b)
-    .map((episode) => ({ episode, copies: bestFirst([...(own.get(episode) ?? []), ...packs]), info: byNumber.get(episode) ?? null }))
+    .map((episode) => {
+      const info = byNumber.get(episode) ?? null
+      return { episode, copies: bestFirst([...(own.get(episode) ?? []), ...packs], info?.minutes), info }
+    })
 
   if (packs.length && !inPacks.length) items.unshift({ episode: null, copies: bestFirst(packs), info: null })
   return items.filter((item) => item.copies.length)
 }
-
-export const isPack = (torrent: Torrent) => torrent.episode === null || torrent.episode === undefined || Boolean(torrent.episodeEnd)

@@ -1,7 +1,6 @@
 import { useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import type { Torrent } from '../api/types'
-import { copyLabel } from '../lib/copies'
-import { isPack } from '../lib/episodes'
+import { copyLabel, isPack } from '../lib/copies'
 import { ListIcon } from './Icons'
 import { InstantIcon } from './InstantIcon'
 

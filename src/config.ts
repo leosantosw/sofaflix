@@ -3,10 +3,24 @@ export const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 export const STREAM_POLL_MS = 5000
 
-export const START_BUFFER_S = 5
-export const SEEK_BUFFER_S = 4
-export const STALL_BUFFER_S = 15
-export const BUFFER_IDLE_MS = 4000
+export const RESERVES_S = {
+  comfortable: { start: 2, seek: 2, stall: 6 },
+  normal: { start: 5, seek: 4, stall: 15 },
+  tight: { start: 10, seek: 8, stall: 15 },
+}
+export const COMFORTABLE_HEADROOM = 3
+export const TIGHT_HEADROOM = 1.2
+export const TV_BUFFER_BYTES = 20e6
+export const UNKNOWN_DURATION_S = 40 * 60
+export const SPEED_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
+
+export const ASSUMED_MBPS = 25
+export const COPY_HEADROOM = 1.5
+export const COPY_MAX_MBPS = 20
+export const MOVIE_MINUTES = 120
+export const EPISODE_MINUTES = 45
+
+export const BUFFER_IDLE_MS = 8000
 export const STUCK_RELOAD_MS = 20000
 export const SKIP_OFFER_MS = 10000
 export const NEXT_COUNTDOWN_MS = 10000
