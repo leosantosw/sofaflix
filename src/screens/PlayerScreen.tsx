@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { freshStreamUrl } from '../api/debrid'
 import type { SubtitleFile } from '../api/types'
 import { BackButton } from '../components/BackButton'
+import { LoadingCover } from '../components/LoadingCover'
 import { PauseIcon, PlayIcon, SpeakerIcon } from '../components/Icons'
 import { PlaybackFailureNotice } from '../components/player/PlaybackFailureNotice'
 import { PlayerActions } from '../components/player/PlayerActions'
@@ -55,6 +56,8 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
   const hud = usePlayerHud(state.playing)
   const fullscreen = useFullscreen(root, desktop)
   const [overControls, setOverControls] = useState(false)
+  const [cover, setCover] = useState<'shown' | 'leaving' | 'gone'>('shown')
+  if (cover === 'shown' && state.playing && !state.loading) setCover('leaving')
 
   useBackHandler(exit)
   const menu = usePlayerMenu({ audio, subtitles })
@@ -116,6 +119,14 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
             actions={<PlayerActions menu={menu} labels={labels} fullscreen={desktop ? fullscreen : undefined} />}
             pointer={pointer}
           />
+          {cover !== 'gone' && (
+            <LoadingCover
+              work={{ title, logo: resume?.logo, backdrop: resume?.backdrop }}
+              message="Carregando…"
+              leaving={cover === 'leaving'}
+              onGone={() => setCover('gone')}
+            />
+          )}
           <PlayerMenu menu={menu} subtitles={subtitles} audioCount={audio.tracks.length} pointer={desktop} />
           {audio.autoPicked && (
             <PlayerToast key={audio.autoPicked.index} icon={<SpeakerIcon className="h-6 w-6" />} message={`Áudio em ${audio.autoPicked.name}`} />

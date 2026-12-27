@@ -8,7 +8,7 @@ import { WorkTitle } from '../components/WorkTitle'
 import { CategoryRow } from '../components/CategoryRow'
 import { Message } from '../components/Message'
 import { SideMenu } from '../components/SideMenu'
-import { Spinner } from '../components/Spinner'
+import { HeroSkeleton, RowsSkeleton } from '../components/Skeletons'
 import { HOME_HERO_DELAY_MS, ROW_SETTLE_MS } from '../config'
 import type { Catalog, Row } from '../hooks/useCatalog'
 import { useHeroWork } from '../hooks/useHeroWork'
@@ -67,7 +67,7 @@ interface ContentProps {
 }
 
 function HomeContent({ kind, catalog, onOpen }: ContentProps) {
-  const { status, error, loadMore, retry } = catalog
+  const { status, error, loadMore, retry, settle } = catalog
   const [continuing] = useState(() => continueRow(kind))
   const rows = useMemo(() => (continuing ? [continuing, ...catalog.rows] : catalog.rows), [continuing, catalog.rows])
   const [saved] = useState(() => recall(kind))
@@ -100,6 +100,8 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
 
   useEffect(() => () => window.clearTimeout(heroTimer.current), [])
 
+  useEffect(() => settle, [settle])
+
   useEffect(() => {
     const timer = window.setTimeout(() => setSettledRow(activeRow), ROW_SETTLE_MS)
     return () => window.clearTimeout(timer)
@@ -115,17 +117,14 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
     setFocus(restoreTarget(kind, rows, saved) ?? menuKey(kind))
   }, [status, kind, rows, saved])
 
-  const showsRows = status === 'ready' && rows.length > 0
+  const loading = status === 'loading'
+  const showsRows = loading || (status === 'ready' && rows.length > 0)
 
   let body
   if (status === 'error') {
     body = <Message title="Não foi possível carregar o catálogo" detail={error ?? undefined} action={{ label: 'Tentar de novo', onPress: retry }} />
-  } else if (status !== 'ready') {
-    body = (
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
-        <Spinner label="Carregando catálogo…" />
-      </div>
-    )
+  } else if (loading) {
+    body = <RowsSkeleton />
   } else if (!rows.length) {
     body = <Message title={EMPTY_CATALOG[kind]} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
   } else {
@@ -152,8 +151,10 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="absolute inset-y-0 left-[6.5rem] right-0">
         <Backdrop src={hero?.backdrop ?? null} />
+        {error && showsRows && <p className="absolute right-12 top-10 z-10 rounded-full bg-zinc-900/90 px-6 py-3 text-xl text-zinc-300">Sem conexão: esta é a última lista carregada</p>}
         <div className="relative flex h-full flex-col">
           <header className="flex min-h-0 flex-1 flex-col justify-end px-12 pb-8">
+            {!hero && showsRows && <HeroSkeleton />}
             {hero && (
               <div key={hero.id} className="animate-hero">
                 <div className="flex h-[9rem] items-end">
@@ -187,13 +188,13 @@ interface Props {
   search: Search
   onDemand: OnDemand
   onSectionChange: (section: Section) => void
-  onOpen: (kind: Kind, id: number) => void
+  onOpen: (kind: Kind, work: WorkCard) => void
 }
 
 export function HomeScreen({ section, sections, catalog, search, onDemand, onSectionChange, onOpen }: Props) {
   const { ref, focusKey } = useFocusable({ focusKey: 'home' })
-  const openWork = useCallback((work: WorkCard) => onOpen(catalog.kind, work.id), [onOpen, catalog.kind])
-  const openResult = useCallback((work: SearchResult) => onOpen(work.type, work.id), [onOpen])
+  const openWork = useCallback((work: WorkCard) => onOpen(catalog.kind, work), [onOpen, catalog.kind])
+  const openResult = useCallback((work: SearchResult) => onOpen(work.type, work), [onOpen])
 
   const target = contentKey(section)
   const exitRight = target ? () => setFocus(target) : undefined

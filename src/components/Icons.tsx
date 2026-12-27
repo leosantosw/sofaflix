@@ -20,6 +20,14 @@ export function FilmIcon({ className = 'h-8 w-8' }: IconProps) {
   )
 }
 
+export function ListIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </svg>
+  )
+}
+
 export function TvIcon({ className = 'h-8 w-8' }: IconProps) {
   return (
     <svg {...stroke} className={className}>

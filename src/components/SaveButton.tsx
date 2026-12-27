@@ -6,7 +6,7 @@ import { BookmarkIcon } from './Icons'
 
 export const SAVE_KEY = 'save'
 
-export function SaveButton({ kind, work }: { kind: Kind; work: WorkCard }) {
+export function SaveButton({ kind, work, autoFocus = false }: { kind: Kind; work: WorkCard; autoFocus?: boolean }) {
   const [saved, setSavedState] = useState(() => isSaved(kind, work.id))
 
   function toggle() {
@@ -20,6 +20,7 @@ export function SaveButton({ kind, work }: { kind: Kind; work: WorkCard }) {
       focusKey={SAVE_KEY}
       icon={<BookmarkIcon filled={saved} className="h-7 w-7" />}
       label={saved ? 'Salvo' : 'Salvar'}
+      autoFocus={autoFocus}
       onPress={toggle}
     />
   )

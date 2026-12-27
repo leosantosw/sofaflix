@@ -1,6 +1,6 @@
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Torrent } from '../api/types'
+import type { Torrent, WorkCard } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
 import { DetailInfo } from '../components/DetailInfo'
 import { EpisodeRow } from '../components/EpisodeRow'
@@ -8,7 +8,7 @@ import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
 import { SeasonTabs } from '../components/SeasonTabs'
-import { FullScreenSpinner } from '../components/Spinner'
+import { EpisodesSkeleton } from '../components/Skeletons'
 import { StreamOverlay } from '../components/StreamOverlay'
 import { TorrentRow } from '../components/TorrentRow'
 import { SAVE_KEY, SaveButton } from '../components/SaveButton'
@@ -24,7 +24,7 @@ import { copyKey, torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
 
 interface Props {
-  id: number
+  card: WorkCard
   onPlay: (url: string, info: NowPlaying) => void
 }
 
@@ -51,7 +51,8 @@ function firstCopyKey(season: Season | undefined) {
   return first ? copyKey(season.season, first.episode, first.torrents[0].id) : null
 }
 
-export function SeriesScreen({ id, onPlay }: Props) {
+export function SeriesScreen({ card, onPlay }: Props) {
+  const { id } = card
   const { work, error, retry } = useWork('series', id)
   const seasons = useMemo(() => (work ? groupSeasons(work.torrents) : []), [work])
   const { resume, forget } = useResumeEntry('series', id)
@@ -131,28 +132,31 @@ export function SeriesScreen({ id, onPlay }: Props) {
   useBackHandler(() => closeOverlay(stream.close), overlayOpen)
 
   if (error) return <Message fullScreen title="Não foi possível abrir a série" detail={error} action={{ label: 'Tentar de novo', onPress: retry }} />
-  if (!work) return <FullScreenSpinner label="Carregando…" />
 
   return (
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="relative h-screen overflow-hidden">
-        <Backdrop src={work.backdrop} />
+        <Backdrop src={(work ?? card).backdrop} />
 
         <div className="relative flex h-full gap-16 px-20 pb-16 pt-24">
           <DetailInfo
-            work={work}
+            work={work ?? card}
             actions={
+              work && (
               <>
                 {resume && <ResumeActions entry={resume} autoFocus={false} onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
                 <SaveButton kind="series" work={work} />
                 {work.trailer && <TrailerButton url={work.trailer} title={work.title} />}
                 {resume && <ForgetResumeButton onPress={forgetResume} />}
               </>
+              )
             }
           />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            {current ? (
+            {!work ? (
+              <EpisodesSkeleton />
+            ) : current ? (
               <>
                 <div>
                   <SeasonTabs seasons={seasons.map((season) => season.season)} selected={current.season} onPick={setSelected} />
@@ -199,6 +203,7 @@ export function SeriesScreen({ id, onPlay }: Props) {
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay
+            work={work ?? card}
             state={stream.state}
             onClose={() => closeOverlay(stream.close)}
             onCancelDownload={() => closeOverlay(stream.cancelDownload)}

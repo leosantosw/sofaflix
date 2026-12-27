@@ -6,7 +6,7 @@ import { menuKey, resultKey, type Section } from '../navigation/focusKeys'
 import { Backdrop } from './Backdrop'
 import { Message } from './Message'
 import { ResultsGrid } from './search/ResultsGrid'
-import { Spinner } from './Spinner'
+import { GridSkeleton } from './Skeletons'
 
 const GLOW = { background: 'radial-gradient(circle at 0% 0%, rgba(18, 183, 106, 0.16), transparent 42%)' }
 
@@ -62,7 +62,7 @@ export function GridPage({ section, eyebrow, title, note, results, total, loadin
   if (error) {
     body = <Message title="Não foi possível carregar" detail={error.message} action={{ label: 'Tentar de novo', onPress: error.retry }} />
   } else if (loading) {
-    body = <Spinner />
+    body = <GridSkeleton />
   } else if (results.length) {
     body = (
       <ResultsGrid results={results} initialIndex={initialIndex} onSelect={onOpen} onFocusItem={focusItem} onNearEnd={onNearEnd} onExitLeft={focusMenu} />
@@ -79,7 +79,7 @@ export function GridPage({ section, eyebrow, title, note, results, total, loadin
         <section className="relative flex h-full flex-col px-12 pt-14">
           <header className="mb-6 flex items-end justify-between gap-8 px-2">
             <div className="min-w-0">
-              <p className="text-lg font-semibold uppercase tracking-[0.2em] text-brand">{eyebrow}</p>
+              <p className="text-xl font-semibold uppercase tracking-[0.2em] text-brand">{eyebrow}</p>
               <h1 className="mt-1 truncate text-5xl font-bold">{title}</h1>
               {note && <p className="mt-3 max-w-4xl text-xl text-zinc-400">{note}</p>}
             </div>

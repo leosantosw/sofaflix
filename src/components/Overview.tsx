@@ -19,7 +19,7 @@ function scrollOverview(element: HTMLElement, direction: string) {
   return direction !== 'up'
 }
 
-export function Overview({ text }: { text: string }) {
+export function Overview({ text, maxRem }: { text: string; maxRem?: number }) {
   const [overflowing, setOverflowing] = useState(false)
   const [atBottom, setAtBottom] = useState(false)
   const { ref, focused } = useFocusable<object, HTMLParagraphElement>({
@@ -41,7 +41,7 @@ export function Overview({ text }: { text: string }) {
     <p
       ref={ref}
       onScroll={updateAtBottom}
-      style={overviewStyle(overflowing && !atBottom)}
+      style={overviewStyle(overflowing && !atBottom, maxRem)}
       className={`no-scrollbar mt-6 overflow-y-auto text-[1.7rem] leading-relaxed transition-colors duration-150 ${
         focused ? 'text-zinc-100' : 'text-zinc-300'
       }`}

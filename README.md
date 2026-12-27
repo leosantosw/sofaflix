@@ -62,8 +62,9 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 
 | Tela | O quê |
 |---|---|
+| Abertura | logo do app enquanto a home carrega: `splash.png` (mostrada pela TV) e a mesma arte no `index.html`, que some quando a lista está pronta |
 | Home | menu lateral com **Filmes** e **Séries**; linhas por categoria (novidades, melhores notas e uma por gênero) e o título em foco em destaque no topo, com gêneros, nota e sinopse. Cada linha carrega mais conforme o foco anda |
-| Filme | sinopse, nota, gêneros e as cópias disponíveis |
+| Filme | sinopse, nota e gêneros; *Assistir* toca a melhor cópia (em cache, depois dublada ou dual áudio, depois 1080p), *Mais opções* lista todas e *Mais como este* traz filmes parecidos |
 | Série | abas por temporada e, em cada uma, os episódios com uma ficha por cópia. Pacote de temporada inteira aparece como *Temporada completa* e, ao abrir, mostra a lista de episódios |
 | Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina |
 | Trailer | botão *Trailer* no detalhe: toca o vídeo do YouTube dentro do app, com os mesmos controles do player |
@@ -99,10 +100,19 @@ O YouTube recusa tocar vídeo embutido numa página aberta como arquivo local
 serviço do app (`service/`, porta 8931) que vai no mesmo `.ipk`. O app conversa
 com a página por `postMessage` e desenha os próprios controles.
 
+### Abertura e fluidez
+
+A última home fica guardada na TV (`src/lib/homeCache.ts`) e aparece na hora; a lista
+nova chega por trás e só troca o que está na tela se o título em foco continuar no
+mesmo lugar. Senão, vale na próxima abertura.
+
+`src/navigation/layoutAdapter.ts` mede os itens focáveis no lugar da biblioteca de
+navegação, que recalculava a posição de cada pôster subindo a página inteira.
+
 ## Estrutura
 
 ```
-public/            appinfo.json, ícones e trailer.html (a página-ponte do YouTube)
+public/            appinfo.json, ícones, abertura e trailer.html (a página-ponte do YouTube)
 service/           serviço da TV que serve o trailer.html por http local
 scripts/           empacotamento: junta o app e o serviço num .ipk só
 src/
@@ -112,8 +122,8 @@ src/
 ├─ api/            catálogo (filmes e séries), debrid e tipos
 ├─ hooks/          catálogo por tipo, detalhe e o fluxo de assistir
 │  └─ player/      vídeo, legendas, áudio, menu, teclas e visibilidade dos controles; ponte do trailer
-├─ lib/            episódios por temporada, formatação e medidas do layout
-├─ navigation/     teclas do controle, Voltar, chaves de foco e memória da home
+├─ lib/            episódios por temporada, escolha da cópia, home guardada, formatação e medidas do layout
+├─ navigation/     teclas do controle, Voltar, chaves de foco, medidas para o foco e memória da home
 ├─ components/     menu, pôster, linha, cópias, temporadas, episódios, overlays
 │  └─ player/      controles do player: barra, botões, menus de legenda e áudio, tela de erro
 └─ screens/        Home, Filme, Série e Player

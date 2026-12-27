@@ -3,7 +3,7 @@ export const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 export const STREAM_POLL_MS = 5000
 
-export const START_BUFFER_S = 15
+export const START_BUFFER_S = 6
 export const SEEK_BUFFER_S = 8
 export const STALL_BUFFER_S = 30
 export const BUFFER_IDLE_MS = 4000

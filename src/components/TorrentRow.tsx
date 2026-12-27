@@ -12,14 +12,15 @@ interface Props {
   torrent: Torrent
   title: string
   autoFocus: boolean
+  leavesLeft?: boolean
   onSelect: (torrent: Torrent) => void
 }
 
-export function TorrentRow({ torrent, title, autoFocus, onSelect }: Props) {
+export function TorrentRow({ torrent, title, autoFocus, leavesLeft = true, onSelect }: Props) {
   const { ref, focused, focusSelf } = useFocusable({
     focusKey: torrentKey(torrent.id),
     onEnterPress: () => onSelect(torrent),
-    onArrowPress: (direction: string): boolean => leftToDetailActions(direction, ref.current),
+    onArrowPress: (direction: string): boolean => !leavesLeft || leftToDetailActions(direction, ref.current),
     onFocus: () => revealForKeys(ref.current),
   })
 
@@ -40,17 +41,17 @@ export function TorrentRow({ torrent, title, autoFocus, onSelect }: Props) {
         focused ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900/80 text-zinc-100'
       }`}
     >
-      <span className={`w-28 shrink-0 rounded-lg py-2 text-center text-xl font-bold ${focused ? 'bg-brand text-zinc-950' : 'bg-zinc-800'}`}>
+      <span className={`w-28 shrink-0 rounded-lg py-2 text-center text-2xl font-bold ${focused ? 'bg-brand text-zinc-950' : 'bg-zinc-800'}`}>
         {torrent.resolution ?? 'SD'}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-3">
-          <span className="truncate text-xl font-semibold">{title}</span>
+          <span className="truncate text-2xl font-semibold">{title}</span>
           {torrent.cached === true && <InstantIcon focused={focused} />}
         </span>
-        <span className={`mt-1.5 flex items-center gap-3 text-lg ${muted}`}>
+        <span className={`mt-1.5 flex items-center gap-3 text-xl ${muted}`}>
           <span
-            className={`shrink-0 rounded-md px-2 py-0.5 text-base font-semibold ${
+            className={`shrink-0 rounded-md px-2 py-0.5 text-xl font-semibold ${
               focused ? 'bg-zinc-300 text-zinc-800' : 'bg-zinc-800 text-zinc-300'
             }`}
           >
@@ -60,7 +61,7 @@ export function TorrentRow({ torrent, title, autoFocus, onSelect }: Props) {
           {tags.length > 0 && <span className="truncate">{tags.join(' · ')}</span>}
         </span>
       </span>
-      <span className="shrink-0 text-right text-lg">
+      <span className="shrink-0 text-right text-xl">
         {torrent.size && <span className="block font-semibold">{torrent.size}</span>}
         {torrent.seeders !== null && <span className={muted}>{torrent.seeders} seeders</span>}
       </span>

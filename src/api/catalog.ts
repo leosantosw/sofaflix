@@ -31,4 +31,10 @@ export async function listWorks(kind: Kind, category: string, page: number, cach
   return { items: raw[key] ?? [], page: raw.page, total: raw.total, pages: raw.pages }
 }
 
+export async function listSimilar(kind: Kind, id: number, cached?: boolean): Promise<WorkCard[]> {
+  const { path, key } = ROUTES[kind]
+  const raw = await request<Partial<Record<'movies' | 'series', WorkCard[]>>>(`${path}/${id}/similar?limit=${PREVIEW_SIZE}${cachedParam(cached)}`)
+  return raw[key] ?? []
+}
+
 export const getWork = (kind: Kind, id: number) => request<WorkDetail>(`${ROUTES[kind].path}/${id}`)

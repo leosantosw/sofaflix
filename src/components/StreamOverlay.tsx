@@ -6,7 +6,7 @@ import { episodeLabel, eta, formatBytes } from '../lib/format'
 import { fileKey } from '../navigation/focusKeys'
 import { revealForKeys } from '../navigation/inputMode'
 import { FocusButton } from './FocusButton'
-import { Spinner } from './Spinner'
+import { LoadingCover, type CoverWork } from './LoadingCover'
 
 interface FileProps {
   file: VideoFile
@@ -43,28 +43,34 @@ function FileRow({ file, autoFocus, onChoose }: FileProps) {
 }
 
 interface Props {
+  work: CoverWork
   state: ActiveStream
   onClose: () => void
   onCancelDownload: () => void
   onChoose: (file: VideoFile) => void
 }
 
-export function StreamOverlay({ state, onClose, onCancelDownload, onChoose }: Props) {
+export function StreamOverlay({ work, state, onClose, onCancelDownload, onChoose }: Props) {
   const { ref, focusKey } = useFocusable({ focusKey: 'stream-overlay', isFocusBoundary: true })
+
+  if (state.phase === 'loading') {
+    return (
+      <FocusContext.Provider value={focusKey}>
+        <div ref={ref} className="absolute inset-0 z-40">
+          <LoadingCover work={work} message="Preparando o vídeo…">
+            <FocusButton autoFocus variant="secondary" onPress={onClose} className="mt-12">
+              Cancelar
+            </FocusButton>
+          </LoadingCover>
+        </div>
+      </FocusContext.Provider>
+    )
+  }
 
   return (
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="absolute inset-0 z-40 flex items-center justify-center bg-zinc-950/85">
         <div className="flex max-h-[85vh] w-[56rem] flex-col rounded-3xl bg-zinc-900 p-12 text-center shadow-2xl ring-1 ring-zinc-800">
-          {state.phase === 'loading' && (
-            <>
-              <Spinner label="Preparando o vídeo…" />
-              <FocusButton autoFocus variant="secondary" onPress={onClose} className="mx-auto mt-4">
-                Voltar
-              </FocusButton>
-            </>
-          )}
-
           {state.phase === 'downloading' && (
             <>
               <p className="text-3xl font-semibold">Baixando no TorBox</p>

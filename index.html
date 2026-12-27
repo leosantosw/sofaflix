@@ -8,8 +8,65 @@
     <meta name="theme-color" content="#09090b" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>tracker-indexer</title>
+    <style>
+      html {
+        background: #09090b;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        background: radial-gradient(circle at 50% 42%, #10291d, #09090b 46%);
+        transition: opacity 450ms ease-out;
+      }
+      #splash svg {
+        transition: transform 450ms ease-out;
+      }
+      #splash i {
+        width: 200px;
+        height: 4px;
+        margin-top: 20px;
+        border-radius: 4px;
+        background: linear-gradient(to right, #12b76a, #12b76a) 0 0 / 0 100% no-repeat rgb(255 255 255 / 0.12);
+        animation: splash-fill 900ms ease-out forwards;
+      }
+      #splash.leaving {
+        opacity: 0;
+      }
+      #splash.leaving svg {
+        transform: scale(1.06);
+      }
+      @keyframes splash-fill {
+        to {
+          background-size: 100% 100%;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash">
+      <svg viewBox="0 0 512 512" width="300" height="300">
+        <g fill="#3f3f46">
+          <rect x="41" y="82" width="287" height="92" rx="26" />
+          <rect x="41" y="195" width="287" height="92" rx="26" />
+          <rect x="41" y="308" width="287" height="92" rx="26" />
+        </g>
+        <circle cx="87" cy="128" r="20" fill="#22c55e" />
+        <circle cx="87" cy="241" r="20" fill="#3b82f6" />
+        <circle cx="87" cy="354" r="20" fill="#8b5cf6" />
+        <path d="M376 336 461 440" stroke="#12b76a" stroke-width="52" stroke-linecap="round" />
+        <circle cx="308" cy="267" r="87" fill="#fff" fill-opacity="0.14" stroke="#12b76a" stroke-width="33" />
+      </svg>
+      <svg viewBox="0 0 470 100" width="282" height="60" fill="none" stroke="#fafafa" stroke-width="13" stroke-linejoin="bevel">
+        <path d="M10 5v90M50 95V5l50 90V5M140 11.500h22q32 0 32 38.500t-32 38.500h-15.500V11.500M284 11.500h-48.500v77H284M235.500 50H276M314 5l60 90M374 5l-60 90M460 11.500h-48.500v77H460M411.500 50H452" />
+      </svg>
+      <i></i>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

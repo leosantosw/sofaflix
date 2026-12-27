@@ -8,7 +8,7 @@ import { GenreChips } from '../components/search/GenreChips'
 import { Keyboard } from '../components/search/Keyboard'
 import { ResultsGrid } from '../components/search/ResultsGrid'
 import { SearchField } from '../components/search/SearchField'
-import { Spinner } from '../components/Spinner'
+import { GridSkeleton } from '../components/Skeletons'
 import { HERO_DELAY_MS } from '../config'
 import type { Search } from '../hooks/useSearch'
 import { useTypingKeys } from '../hooks/useTypingKeys'
@@ -112,7 +112,7 @@ export function SearchScreen({ search, onOpen }: Props) {
       </div>
     )
   } else if (loading) {
-    body = <Spinner />
+    body = <GridSkeleton />
   } else {
     body = <EmptyState query={query} />
   }
@@ -138,7 +138,7 @@ export function SearchScreen({ search, onOpen }: Props) {
           <section className="flex min-w-0 flex-1 flex-col pr-10 pt-14">
             <header className="mb-6 flex items-end justify-between gap-8 px-2">
               <div className="min-w-0">
-                <p className="text-lg font-semibold uppercase tracking-[0.2em] text-brand">{eyebrow}</p>
+                <p className="text-xl font-semibold uppercase tracking-[0.2em] text-brand">{eyebrow}</p>
                 <h1 className="mt-1 truncate text-5xl font-bold">{title}</h1>
               </div>
               <p className="flex shrink-0 items-center gap-3 pb-1 text-xl text-zinc-400">

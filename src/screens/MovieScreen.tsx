@@ -1,33 +1,44 @@
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
-import { useRef } from 'react'
-import type { Torrent } from '../api/types'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import type { Kind, Torrent, WorkCard } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import { Backdrop } from '../components/Backdrop'
+import { CopiesPanel } from '../components/CopiesPanel'
 import { DetailInfo } from '../components/DetailInfo'
+import { ListIcon, PlayIcon } from '../components/Icons'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
-import { FullScreenSpinner } from '../components/Spinner'
-import { StreamOverlay } from '../components/StreamOverlay'
-import { TorrentRow } from '../components/TorrentRow'
 import { SAVE_KEY, SaveButton } from '../components/SaveButton'
+import { SimilarRow } from '../components/SimilarRow'
+import { ActionsSkeleton } from '../components/Skeletons'
+import { StreamOverlay } from '../components/StreamOverlay'
 import { TrailerButton } from '../components/TrailerButton'
 import { useResumeEntry } from '../hooks/useResumeEntry'
+import { useSimilar } from '../hooks/useSimilar'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
-import { byAvailability } from '../lib/episodes'
+import { bestFirst, copyLabel } from '../lib/copies'
 import { useBackHandler } from '../navigation/back'
 import { torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
 
+const WATCH_KEY = 'watch'
+const COPIES_KEY = 'more-copies'
+
 interface Props {
-  id: number
+  card: WorkCard
   onPlay: (url: string, info: NowPlaying) => void
+  onOpen: (kind: Kind, work: WorkCard) => void
 }
 
-export function MovieScreen({ id, onPlay }: Props) {
+export function MovieScreen({ card, onPlay, onOpen }: Props) {
+  const { id } = card
   const { work, error, retry } = useWork('movie', id)
+  const similar = useSimilar('movie', id)
   const { resume, forget } = useResumeEntry('movie', id)
+  const [choosing, setChoosing] = useState(false)
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
   const stream = useStream(({ url, subtitles }) => {
     const pick = chosen.current
@@ -44,11 +55,13 @@ export function MovieScreen({ id, onPlay }: Props) {
   const returnFocus = useRef<string | null>(null)
   const { ref, focusKey } = useFocusable({ focusKey: 'movie' })
   const overlayOpen = stream.state.phase !== 'idle'
+  const copies = useMemo(() => bestFirst(work?.torrents ?? []), [work])
+  const openSimilar = useCallback((other: WorkCard) => onOpen('movie', other), [onOpen])
 
-  function play(torrent: Torrent) {
+  function play(torrent: Torrent, from: string) {
     if (!torrent.infohash) return
     chosen.current = { hash: torrent.infohash, resolution: torrent.resolution, startAt: 0 }
-    returnFocus.current = torrentKey(torrent.id)
+    returnFocus.current = from
     stream.start(torrent.infohash)
   }
 
@@ -64,6 +77,11 @@ export function MovieScreen({ id, onPlay }: Props) {
     setFocus(SAVE_KEY)
   }
 
+  function closeCopies() {
+    setChoosing(false)
+    setFocus(COPIES_KEY)
+  }
+
   function closeOverlay(action: () => void) {
     action()
     if (returnFocus.current) setFocus(returnFocus.current)
@@ -72,44 +90,44 @@ export function MovieScreen({ id, onPlay }: Props) {
   useBackHandler(() => closeOverlay(stream.close), overlayOpen)
 
   if (error) return <Message fullScreen title="Não foi possível abrir o filme" detail={error} action={{ label: 'Tentar de novo', onPress: retry }} />
-  if (!work) return <FullScreenSpinner label="Carregando…" />
 
-  const copies = [...work.torrents].sort(byAvailability)
+  const [best] = copies
+
+  const actions = work ? (
+    <>
+      {resume && <ResumeActions entry={resume} autoFocus onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
+      {!resume && best && (
+        <ActionButton focusKey={WATCH_KEY} icon={<PlayIcon className="h-7 w-7" />} label="Assistir" detail={copyLabel(best)} primary autoFocus onPress={() => play(best, WATCH_KEY)} />
+      )}
+      {copies.length > 1 && (
+        <ActionButton focusKey={COPIES_KEY} icon={<ListIcon className="h-7 w-7" />} label="Mais opções" detail={`${copies.length} cópias`} onPress={() => setChoosing(true)} />
+      )}
+      <SaveButton kind="movie" work={work} autoFocus={!resume && !best} />
+      {work.trailer && <TrailerButton url={work.trailer} title={work.title} />}
+      {resume && <ForgetResumeButton onPress={forgetResume} />}
+      {!best && <p className="self-center text-2xl text-zinc-400">Nenhuma cópia disponível no momento.</p>}
+    </>
+  ) : (
+    <ActionsSkeleton />
+  )
 
   return (
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="relative h-screen overflow-hidden">
-        <Backdrop src={work.backdrop} />
+        <Backdrop src={(work ?? card).backdrop} />
 
-        <div className="relative flex h-full gap-16 px-20 pb-16 pt-24">
-          <DetailInfo
-            work={work}
-            actions={
-              <>
-                {resume && <ResumeActions entry={resume} autoFocus onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
-                <SaveButton kind="movie" work={work} />
-                {work.trailer && <TrailerButton url={work.trailer} title={work.title} />}
-                {resume && <ForgetResumeButton onPress={forgetResume} />}
-              </>
-            }
-          />
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="mb-4 text-lg font-semibold uppercase tracking-widest text-zinc-500">Assistir</h2>
-            {copies.length > 0 ? (
-              <div className="no-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto pb-4">
-                {copies.map((torrent, index) => (
-                  <TorrentRow key={torrent.id} torrent={torrent} title={work.title} autoFocus={!resume && index === 0} onSelect={play} />
-                ))}
-              </div>
-            ) : (
-              <p className="text-xl text-zinc-400">Nenhuma cópia disponível no momento.</p>
-            )}
+        <div className="relative flex h-full flex-col justify-between pt-12">
+          <div className="px-20">
+            <DetailInfo wide work={work ?? card} actions={actions} />
           </div>
+          <div className="-mb-7 ml-8 shrink-0">{similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} />}</div>
         </div>
+
+        {choosing && <CopiesPanel title={(work ?? card).title} copies={copies} onSelect={(torrent) => play(torrent, torrentKey(torrent.id))} onClose={closeCopies} />}
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay
+            work={work ?? card}
             state={stream.state}
             onClose={() => closeOverlay(stream.close)}
             onCancelDownload={() => closeOverlay(stream.cancelDownload)}
