@@ -45,7 +45,7 @@ export function TrackMenu({ icon, title, summary, options, highlight, pointer }:
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-2xl font-semibold">{option.name}</span>
-                {option.detail && <span className={`block truncate text-lg ${focused ? 'text-zinc-600' : 'text-zinc-500'}`}>{option.detail}</span>}
+                {option.detail && <span className={`block truncate text-xl ${focused ? 'text-zinc-600' : 'text-zinc-500'}`}>{option.detail}</span>}
               </span>
             </li>
           )

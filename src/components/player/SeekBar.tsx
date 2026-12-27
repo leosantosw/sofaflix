@@ -58,7 +58,7 @@ export function SeekBar({ current, duration, buffered, active, onSeek }: Props) 
       />
       {hover !== null && duration > 0 && (
         <span
-          className="pointer-events-none absolute bottom-full mb-3 -translate-x-1/2 rounded-md bg-zinc-950/90 px-3 py-1 text-lg font-semibold tabular-nums text-zinc-100"
+          className="pointer-events-none absolute bottom-full mb-3 -translate-x-1/2 rounded-md bg-zinc-950/90 px-3 py-1 text-xl font-semibold tabular-nums text-zinc-100"
           style={{ left: `${hover * 100}%` }}
         >
           {clock(hover * duration)}

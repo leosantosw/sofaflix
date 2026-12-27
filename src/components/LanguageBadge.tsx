@@ -17,7 +17,7 @@ export function LanguageBadge({ language, focused }: Props) {
 
   return (
     <span
-      className={`shrink-0 rounded-md px-2 py-0.5 text-base font-semibold ${focused ? 'bg-zinc-800 text-zinc-100' : TONES[language]}`}
+      className={`shrink-0 rounded-md px-2 py-0.5 text-xl font-semibold ${focused ? 'bg-zinc-800 text-zinc-100' : TONES[language]}`}
     >
       {languageLabel(language)}
     </span>

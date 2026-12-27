@@ -17,7 +17,7 @@ export function WorkMeta({ work }: Props) {
         <span className="flex items-center gap-2 font-semibold text-amber-400">
           <StarIcon className="h-6 w-6" />
           {work.rating.toFixed(1)}
-          {typeof work.votes === 'number' && <span className="ml-2 text-lg font-normal text-zinc-500">({work.votes.toLocaleString('pt-BR')} votos)</span>}
+          {typeof work.votes === 'number' && <span className="ml-2 text-xl font-normal text-zinc-500">({work.votes.toLocaleString('pt-BR')} votos)</span>}
         </span>
       )}
     </p>

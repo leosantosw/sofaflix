@@ -44,7 +44,7 @@ export function GenreChips({ genres, activeId, onToggle }: Props) {
   return (
     <FocusContext.Provider value={focusKey}>
       <section ref={ref}>
-        <p className="mb-4 text-lg font-semibold uppercase tracking-[0.2em] text-zinc-500">Explore por gênero</p>
+        <p className="mb-4 text-xl font-semibold uppercase tracking-[0.2em] text-zinc-500">Explore por gênero</p>
         <div className="flex flex-wrap gap-3">
           {genres.map((genre) => (
             <Chip key={genre.id} genre={genre} active={genre.id === activeId} onToggle={onToggle} />

@@ -49,10 +49,10 @@ export function TrailerOverlay({ url, title, onClose }: Props) {
 
       {error ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center px-20 text-center">
-          <p className="text-lg font-semibold uppercase tracking-[0.3em] text-brand">Trailer</p>
+          <p className="text-xl font-semibold uppercase tracking-[0.3em] text-brand">Trailer</p>
           <p className="mt-4 text-4xl font-semibold">Trailer indisponível</p>
           <p className="mt-4 max-w-3xl text-xl leading-relaxed text-zinc-400">{error}</p>
-          <p className="mt-10 text-lg text-zinc-500">Voltar fecha</p>
+          <p className="mt-10 text-xl text-zinc-500">Voltar fecha</p>
         </div>
       ) : (
         <>

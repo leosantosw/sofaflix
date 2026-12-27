@@ -66,7 +66,7 @@ export function PlayerControls({ title, subtitle, eyebrow, state, visible, seekA
           visible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        {eyebrow && <p className="text-lg font-semibold uppercase tracking-[0.3em] text-brand">{eyebrow}</p>}
+        {eyebrow && <p className="text-xl font-semibold uppercase tracking-[0.3em] text-brand">{eyebrow}</p>}
         <p className="mt-1 truncate text-4xl font-bold">{title}</p>
         {subtitle && <p className="mt-2 text-2xl text-zinc-400">{subtitle}</p>}
 

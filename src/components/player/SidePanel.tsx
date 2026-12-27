@@ -18,7 +18,7 @@ export function SidePanel({ icon, title, summary, dimmed = true, onClose, childr
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/15 text-brand">{icon}</span>
           <div>
             <p className="text-3xl font-bold text-zinc-100">{title}</p>
-            <p className="text-lg">{summary}</p>
+            <p className="text-xl">{summary}</p>
           </div>
         </div>
         {children}

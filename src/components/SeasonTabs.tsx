@@ -21,7 +21,7 @@ function SeasonTab({ season, selected, onPick }: TabProps) {
       type="button"
       onClick={() => onPick(season)}
       onMouseEnter={() => focusSelf()}
-      className={`shrink-0 rounded-xl px-6 py-2 text-xl font-semibold ${
+      className={`shrink-0 rounded-xl px-6 py-2 text-2xl font-semibold ${
         focused ? 'bg-zinc-100 text-zinc-950' : selected ? 'bg-brand/20 text-brand' : 'bg-zinc-900/80 text-zinc-400'
       }`}
     >

@@ -35,10 +35,10 @@ function PosterCardBase<T extends WorkCard>({ work, index, focusKey, size = 'row
       {work.poster ? (
         <img src={work.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
-        <span className="flex h-full items-center justify-center p-4 text-center text-lg font-semibold">{work.title}</span>
+        <span className="flex h-full items-center justify-center p-4 text-center text-xl font-semibold">{work.title}</span>
       )}
       {badge && (
-        <span className="absolute left-2 top-2 rounded-md bg-zinc-950/80 px-2 py-0.5 text-sm font-bold uppercase tracking-wider text-zinc-100">
+        <span className="absolute left-2 top-2 rounded-md bg-zinc-950/80 px-2 py-0.5 text-lg font-bold uppercase tracking-wider text-zinc-100">
           {badge}
         </span>
       )}

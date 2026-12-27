@@ -30,12 +30,12 @@ export function ActionButton({ focusKey, icon, label, detail, progress, primary 
       type="button"
       onClick={onPress}
       onMouseEnter={() => focusSelf()}
-      className={`relative flex h-16 w-full shrink-0 items-center gap-4 overflow-hidden rounded-xl px-6 text-left ${tone(primary, focused)}`}
+      className={`relative flex h-[4.5rem] w-full shrink-0 items-center gap-4 overflow-hidden rounded-xl px-6 text-left ${tone(primary, focused)}`}
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center">{icon}</span>
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-xl font-semibold">{label}</span>
-        {detail && <span className={`block truncate text-base ${focused ? 'text-zinc-800' : 'text-zinc-400'}`}>{detail}</span>}
+        <span className="block truncate text-2xl font-semibold">{label}</span>
+        {detail && <span className={`block truncate text-xl ${focused ? 'text-zinc-800' : 'text-zinc-400'}`}>{detail}</span>}
       </span>
       {progress !== undefined && (
         <span className={`absolute inset-x-0 bottom-0 h-1 ${focused ? 'bg-zinc-950/20' : 'bg-white/10'}`}>

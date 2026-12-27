@@ -81,10 +81,14 @@ export function SideMenu({ section, sections, onSelect, onExitRight }: Props) {
         ref={ref}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className={`absolute inset-y-0 left-0 z-30 flex flex-col justify-center gap-3 px-3 transition-[width,background-color] duration-200 ${
-          expanded ? 'w-[20rem] bg-zinc-950/95 shadow-2xl shadow-black' : 'w-[6.5rem] bg-zinc-950/60'
-        }`}
+        className={`absolute inset-y-0 left-0 z-30 flex flex-col justify-center gap-3 px-3 ${expanded ? 'w-[20rem]' : 'w-[6.5rem]'}`}
       >
+        <div className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-[6.5rem] bg-zinc-950/60" />
+        <div
+          className={`pointer-events-none absolute inset-y-0 left-0 -z-10 w-[56rem] bg-menu-shade transition-opacity duration-300 will-change-[opacity] ${
+            expanded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
         <div className="absolute inset-x-3 top-12 flex flex-col">
           <MenuItem
             {...PINNED}

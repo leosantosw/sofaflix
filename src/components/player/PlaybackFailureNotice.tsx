@@ -27,7 +27,7 @@ export function PlaybackFailureNotice({ failure, videoTitle, onExit }: Props) {
   const { title, detail } = failureText(failure)
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black px-20 text-center">
-      <p className="text-lg font-semibold uppercase tracking-[0.3em] text-brand">{videoTitle}</p>
+      <p className="text-xl font-semibold uppercase tracking-[0.3em] text-brand">{videoTitle}</p>
       <p className="mt-4 text-4xl font-semibold">{title}</p>
       <p className="mt-4 max-w-3xl text-xl leading-relaxed text-zinc-400">{detail}</p>
       <FocusButton autoFocus onPress={onExit} className="mt-10">

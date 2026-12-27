@@ -27,14 +27,14 @@ function CopyChip({ torrent, focusKey, onSelect }: ChipProps) {
       type="button"
       onClick={() => onSelect(torrent, focusKey)}
       onMouseEnter={() => focusSelf()}
-      className={`flex shrink-0 items-center gap-3 rounded-xl px-5 py-3 text-lg font-semibold ${
+      className={`flex shrink-0 items-center gap-3 rounded-xl px-5 py-3 text-xl font-semibold ${
         focused ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-800/90 text-zinc-100'
       }`}
     >
       <span>{torrent.resolution ?? 'SD'}</span>
       {torrent.size && <span className={focused ? 'text-zinc-600' : 'text-zinc-400'}>{torrent.size}</span>}
       <LanguageBadge language={torrent.language} focused={focused} />
-      <span className="text-base font-medium text-zinc-500">{sourceName(torrent.source)}</span>
+      <span className="text-xl font-medium text-zinc-500">{sourceName(torrent.source)}</span>
       {torrent.cached === true && <InstantIcon focused={focused} />}
     </button>
   )
@@ -59,8 +59,8 @@ export function EpisodeRow({ season, episode, label, detail, torrents, onSelect 
         className={`flex shrink-0 items-center gap-6 rounded-xl px-6 py-4 ${hasFocusedChild ? 'bg-zinc-900' : 'bg-zinc-900/50'}`}
       >
         <div className="w-64 shrink-0">
-          <p className="text-xl font-semibold">{label}</p>
-          {detail && <p className="mt-1 text-base text-zinc-400">{detail}</p>}
+          <p className="text-2xl font-semibold">{label}</p>
+          {detail && <p className="mt-1 text-xl text-zinc-400">{detail}</p>}
         </div>
         <div className="flex flex-wrap gap-3">
           {torrents.map((torrent) => (
