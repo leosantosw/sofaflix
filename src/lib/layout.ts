@@ -4,12 +4,15 @@ export const ROW_HEIGHT_REM = 29.75
 export const NEXT_ROW_PEEK_REM = 4.75
 
 const OVERVIEW_LINES = 5
+const HERO_OVERVIEW_LINES = 4
 const OVERVIEW_LINE_REM = 1.7 * 1.625
 const OVERVIEW_FADE = 'linear-gradient(to bottom, black calc(100% - 3rem), transparent)'
 
-export function overviewStyle(faded: boolean) {
+export const HERO_OVERVIEW_REM = OVERVIEW_LINE_REM * HERO_OVERVIEW_LINES
+
+export function overviewStyle(faded: boolean, maxRem = OVERVIEW_LINE_REM * OVERVIEW_LINES) {
   const mask = faded ? OVERVIEW_FADE : 'none'
-  return { maxHeight: `${OVERVIEW_LINE_REM * OVERVIEW_LINES}rem`, WebkitMaskImage: mask, maskImage: mask }
+  return { maxHeight: `${maxRem}rem`, WebkitMaskImage: mask, maskImage: mask }
 }
 
 export const isRowMounted = (rowIndex: number, activeRow: number, settledRow: number) =>

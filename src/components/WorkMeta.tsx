@@ -9,7 +9,7 @@ export function WorkMeta({ work }: Props) {
   const parts = [work.year, (work.genres ?? []).slice(0, 3).join(', ')].filter(Boolean)
 
   return (
-    <p className="mt-5 flex flex-wrap items-center gap-4 text-2xl text-zinc-300">
+    <p className="mt-5 flex min-h-8 flex-wrap items-center gap-4 text-2xl text-zinc-300">
       {parts.map((part) => (
         <span key={String(part)}>{part}</span>
       ))}

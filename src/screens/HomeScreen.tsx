@@ -15,7 +15,7 @@ import { useHeroWork } from '../hooks/useHeroWork'
 import { usePointerMode } from '../hooks/useInputMode'
 import { continueList, progressOf, type ResumeEntry } from '../lib/continueWatching'
 import { preloadImage } from '../lib/preloadImage'
-import { isRowMounted, listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
+import { HERO_OVERVIEW_REM, isRowMounted, listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
 import type { OnDemand } from '../hooks/useOnDemand'
@@ -157,7 +157,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
             {hero && (
               <div key={hero.id} className="animate-hero">
                 <p className="text-lg font-semibold uppercase tracking-widest text-brand">{LABELS[kind].single}</p>
-                <div className="mt-4">
+                <div className="mt-4 flex h-[9rem] items-end">
                   <WorkTitle
                     title={hero.title}
                     logo={hero.logo}
@@ -166,7 +166,9 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
                   />
                 </div>
                 <WorkMeta work={hero} />
-                {hero.overview && <OverviewPreview text={hero.overview} />}
+                <div className="mt-6" style={{ height: `${HERO_OVERVIEW_REM}rem` }}>
+                  {hero.overview && <OverviewPreview text={hero.overview} />}
+                </div>
               </div>
             )}
           </header>
