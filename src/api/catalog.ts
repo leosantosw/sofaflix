@@ -11,7 +11,7 @@ type RawCategory = Omit<Category, 'items'> & Partial<Record<'movies' | 'series',
 
 type RawPage = { page: number; total: number; pages: number } & Partial<Record<'movies' | 'series', WorkCard[]>>
 
-const OUTDATED = 'O servidor devolveu o catálogo errado. Reinicie o tracker-indexer (npm run serve) para listar séries.'
+const OUTDATED = 'O servidor devolveu o catálogo errado. Reinicie o Sofáserver (npm run serve) para listar séries.'
 
 export async function listCategories(kind: Kind, cached?: boolean): Promise<Category[]> {
   const { categories } = await request<{ categories: RawCategory[] }>(`/api/categories?type=${kind}&preview=${PREVIEW_SIZE}${cachedParam(cached)}`)

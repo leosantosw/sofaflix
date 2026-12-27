@@ -5,7 +5,7 @@ Rules for any agent (or person) working in this repository.
 ## Project
 
 - Node >= 22. React 19 + Vite + TypeScript + Tailwind v3. ESM everywhere (`type: module`), no semicolons, single quotes.
-- This is **Sofáflix**, the **webOS TV app** (LG TV) that consumes the `tracker-indexer` API. It is a front-end only; there is no backend here.
+- This is **Sofáflix**, the **webOS TV app** (LG TV) that consumes the Sofáserver API. It is a front-end only; there is no backend here.
 - Spatial (remote-control) navigation via `@noriginmedia/norigin-spatial-navigation`. Target resolution is 1920x1080.
 - Scripts: `npm run dev` (browser dev server), `npm run build` (`tsc -b` + `vite build`), `npm run lint` (oxlint), `npm run preview`, `npm run package` (build + pack `.ipk`).
 - On-device: `npm run tv:deploy` (build + install over SSH + launch) or `npm run tv:install | tv:launch | tv:inspect` (requires `ares` CLI and a TV registered as `tv`).
@@ -89,4 +89,4 @@ export function sizeToBytes(text: string | null | undefined) {
 **Ask first:**
 - Adding or replacing a dependency.
 - Adding a test framework or any new tooling/build step.
-- Changing `appinfo.json` (app id, title, resolution) or the API contract the app expects from `tracker-indexer`.
+- Changing `appinfo.json` (app id, title, resolution) or the API contract the app expects from Sofáserver.

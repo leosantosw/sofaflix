@@ -8,6 +8,7 @@
 
 App para TVs LG (webOS), feito para o controle remoto.
 
+[![Licença: GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-12b76a?style=flat-square)](LICENSE)
 ![webOS](https://img.shields.io/badge/webOS-22%2B-12b76a?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-12b76a?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-12b76a?style=flat-square&logo=typescript&logoColor=white)
@@ -33,12 +34,12 @@ App para TVs LG (webOS), feito para o controle remoto.
 ## Como as peças se encaixam
 
 O Sofáflix é a tela. Quem monta o catálogo e consegue o vídeo é o
-**[tracker-indexer](https://github.com/leosantosw/tracker-indexer/blob/main/README.pt-BR.md)**,
+**[Sofáserver](https://github.com/leosantosw/sofaserver/blob/main/README.pt-BR.md)**,
 que você roda no seu computador ou num servidor.
 
 ```mermaid
 flowchart LR
-  trackers["Trackers"] -->|torrents| server["<b>tracker-indexer</b>"]
+  trackers["Trackers"] -->|torrents| server["<b>Sofáserver</b>"]
   tmdb["TMDB"] -->|capas e sinopses| server
   server <-->|link do vídeo| debrid["TorBox"]
   server -->|catálogo pela API| app["<b>Sofáflix</b><br>TV LG"]
@@ -48,7 +49,7 @@ flowchart LR
 | Projeto | Papel | Onde roda |
 |---|---|---|
 | **Sofáflix** (este) | mostra o catálogo e toca o vídeo | na TV LG, ou no navegador |
-| [tracker-indexer](https://github.com/leosantosw/tracker-indexer/blob/main/README.pt-BR.md) | monta o catálogo, guarda as chaves e consegue o link do vídeo | no seu computador ou num servidor |
+| [Sofáserver](https://github.com/leosantosw/sofaserver/blob/main/README.pt-BR.md) | monta o catálogo, guarda as chaves e consegue o link do vídeo | no seu computador ou num servidor |
 
 Sem o servidor o app abre, mas não tem o que mostrar. O app não hospeda nem inclui
 nenhum conteúdo.
@@ -60,8 +61,8 @@ nenhum conteúdo.
 Precisa do Node 22 ou mais novo.
 
 ```bash
-git clone https://github.com/leosantosw/tracker-indexer.git
-cd tracker-indexer
+git clone https://github.com/leosantosw/sofaserver.git
+cd sofaserver
 npm install
 npm run build
 cp .env.example .env
@@ -71,7 +72,7 @@ npm run serve            # painel em http://localhost:3000/admin
 
 No painel, cadastre a chave da TMDB e o token da TorBox, gere o `API_TOKEN` em
 *Configurações → Acesso* e rode *Atualizar catálogo*. O passo a passo está no
-[README do tracker-indexer](https://github.com/leosantosw/tracker-indexer/blob/main/README.pt-BR.md#começando).
+[README do Sofáserver](https://github.com/leosantosw/sofaserver/blob/main/README.pt-BR.md#começando).
 
 ### 2. O app
 
@@ -85,7 +86,7 @@ npm run dev              # http://localhost:5173
 
 | Variável | O quê |
 |---|---|
-| `VITE_API_URL` | endereço do tracker-indexer: `http://localhost:3000` no navegador do mesmo PC; para a TV, o IP dele na rede, como `http://192.168.0.10:3000` |
+| `VITE_API_URL` | endereço do Sofáserver: `http://localhost:3000` no navegador do mesmo PC; para a TV, o IP dele na rede, como `http://192.168.0.10:3000` |
 | `VITE_API_TOKEN` | o `API_TOKEN` gerado no painel; obrigatório |
 
 > [!WARNING]
@@ -254,3 +255,7 @@ armazenado ou distribuído por este projeto.
 Capas, sinopses, elenco e fotos vêm da [TMDB](https://www.themoviedb.org), e os
 tempos de abertura e créditos, do [TheIntroDB](https://theintrodb.org). Este projeto
 usa a API da TMDB, mas não é endossado nem certificado por ela.
+
+## Licença
+
+[GPL-3.0](LICENSE) © leosantosw

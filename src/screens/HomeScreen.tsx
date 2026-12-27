@@ -126,7 +126,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
   } else if (loading) {
     body = <RowsSkeleton />
   } else if (!rows.length) {
-    body = <Message title={EMPTY_CATALOG[kind]} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
+    body = <Message title={EMPTY_CATALOG[kind]} detail="Ligue o conteúdo no painel do Sofáserver e atualize o catálogo." />
   } else {
     body = (
       <div className="transition-transform duration-300 ease-out will-change-transform" style={pointer ? { paddingBottom: `${NEXT_ROW_PEEK_REM}rem` } : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
