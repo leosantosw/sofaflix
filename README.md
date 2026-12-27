@@ -16,10 +16,6 @@ App para TVs LG (webOS), feito para o controle remoto.
 
 </div>
 
-O Sofáflix é a tela; quem monta o catálogo e entrega o vídeo é o
-[tracker-indexer](https://github.com/leosantosw/tracker-indexer), que você roda
-no seu próprio servidor. O app não hospeda nem inclui nenhum conteúdo.
-
 ![Home de filmes, na categoria Populares de 2026](docs/home.webp)
 
 ![Página do Dragon Ball Z, com as temporadas e os episódios](docs/serie.webp)
@@ -34,10 +30,50 @@ no seu próprio servidor. O app não hospeda nem inclui nenhum conteúdo.
 - 💬 **Legendas e áudio** à escolha, com tamanho e posição ajustáveis
 - 🎮 **Feito para o controle**: setas, OK e Voltar, e também o ponteiro do Magic Remote
 
+## Como as peças se encaixam
+
+O Sofáflix é a tela. Quem monta o catálogo e consegue o vídeo é o
+**[tracker-indexer](https://github.com/leosantosw/tracker-indexer/blob/main/README.pt-BR.md)**,
+que você roda no seu computador ou num servidor.
+
+```mermaid
+flowchart LR
+  trackers["Trackers"] -->|torrents| server["<b>tracker-indexer</b>"]
+  tmdb["TMDB"] -->|capas e sinopses| server
+  server <-->|link do vídeo| debrid["TorBox"]
+  server -->|catálogo pela API| app["<b>Sofáflix</b><br>TV LG"]
+  debrid -->|vídeo| app
+```
+
+| Projeto | Papel | Onde roda |
+|---|---|---|
+| **Sofáflix** (este) | mostra o catálogo e toca o vídeo | na TV LG, ou no navegador |
+| [tracker-indexer](https://github.com/leosantosw/tracker-indexer/blob/main/README.pt-BR.md) | monta o catálogo, guarda as chaves e consegue o link do vídeo | no seu computador ou num servidor |
+
+Sem o servidor o app abre, mas não tem o que mostrar. O app não hospeda nem inclui
+nenhum conteúdo.
+
 ## Começando
 
-Você precisa do Node 22 ou mais novo e do
-[tracker-indexer](https://github.com/leosantosw/tracker-indexer) no ar.
+### 1. O servidor
+
+Precisa do Node 22 ou mais novo.
+
+```bash
+git clone https://github.com/leosantosw/tracker-indexer.git
+cd tracker-indexer
+npm install
+npm run build
+cp .env.example .env
+npm run keygen           # cole a SECRETS_KEY gerada no .env
+npm run serve            # painel em http://localhost:3000/admin
+```
+
+No painel, cadastre a chave da TMDB e o token da TorBox, gere o `API_TOKEN` em
+*Configurações → Acesso* e rode *Atualizar catálogo*. O passo a passo está no
+[README do tracker-indexer](https://github.com/leosantosw/tracker-indexer/blob/main/README.pt-BR.md#começando).
+
+### 2. O app
 
 ```bash
 git clone https://github.com/leosantosw/sofaflix.git
@@ -49,8 +85,8 @@ npm run dev              # http://localhost:5173
 
 | Variável | O quê |
 |---|---|
-| `VITE_API_URL` | endereço do tracker-indexer |
-| `VITE_API_TOKEN` | o `API_TOKEN` do painel dele (*Configurações → Acesso*); obrigatório |
+| `VITE_API_URL` | endereço do tracker-indexer: `http://localhost:3000` no navegador do mesmo PC; para a TV, o IP dele na rede, como `http://192.168.0.10:3000` |
+| `VITE_API_TOKEN` | o `API_TOKEN` gerado no painel; obrigatório |
 
 > [!WARNING]
 > O endereço e o token vão **dentro do app** na hora do build. Não publique o `.ipk`
@@ -60,7 +96,7 @@ No computador, setas, Enter e Esc fazem o papel do controle. O navegador não to
 MKV, HEVC nem áudio AC3, que são a maioria dos vídeos: para testar o player de
 verdade, use a TV.
 
-## Instalando na TV
+### 3. Na TV
 
 Uma vez só:
 
