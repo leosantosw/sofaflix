@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/largeIcon.png" width="120" alt="Ícone do Sofáflix">
+<img src="public/pwa-192.png" width="120" alt="Ícone do Sofáflix">
 
 # Sofáflix
 
