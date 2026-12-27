@@ -24,9 +24,9 @@ import { OnDemandScreen } from './OnDemandScreen'
 import { SavedScreen } from './SavedScreen'
 import { SearchScreen } from './SearchScreen'
 
-const LABELS: Record<Kind, { empty: string; single: string }> = {
-  movie: { empty: 'Nenhum filme no catálogo ainda.', single: 'Filme' },
-  series: { empty: 'Nenhuma série no catálogo ainda.', single: 'Série' },
+const EMPTY_CATALOG: Record<Kind, string> = {
+  movie: 'Nenhum filme no catálogo ainda.',
+  series: 'Nenhuma série no catálogo ainda.',
 }
 
 const CONTINUE_ROW = 'continuar'
@@ -127,7 +127,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
       </div>
     )
   } else if (!rows.length) {
-    body = <Message title={LABELS[kind].empty} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
+    body = <Message title={EMPTY_CATALOG[kind]} detail="Ligue o conteúdo no painel do tracker-indexer e atualize o catálogo." />
   } else {
     body = (
       <div className="transition-transform duration-300 ease-out will-change-transform" style={pointer ? { paddingBottom: `${NEXT_ROW_PEEK_REM}rem` } : { transform: `translate3d(0, -${listShift(activeRow)}rem, 0)` }}>
@@ -156,8 +156,7 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
           <header className="flex min-h-0 flex-1 flex-col justify-end px-12 pb-8">
             {hero && (
               <div key={hero.id} className="animate-hero">
-                <p className="text-lg font-semibold uppercase tracking-widest text-brand">{LABELS[kind].single}</p>
-                <div className="mt-4 flex h-[9rem] items-end">
+                <div className="flex h-[9rem] items-end">
                   <WorkTitle
                     title={hero.title}
                     logo={hero.logo}
