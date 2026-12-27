@@ -58,15 +58,17 @@ export function ActionsSkeleton() {
   )
 }
 
-const ACTORS = Array.from({ length: 10 }, (_, index) => index)
+const ACTORS = Array.from({ length: 8 }, (_, index) => index)
 
 export function CastSkeleton() {
   return (
-    <div className="h-[17.5rem] animate-pulse px-20">
+    <div className="h-[22rem] animate-pulse overflow-hidden px-20">
       <div className={`h-8 w-28 ${BLOCK}`} />
-      <div className="mt-5 grid grid-cols-10 gap-6">
+      <div className="-ml-4 mt-5 flex gap-6">
         {ACTORS.map((actor) => (
-          <div key={actor} className="mx-auto h-36 w-36 rounded-full bg-zinc-800/60" />
+          <div key={actor} className="flex w-[14rem] shrink-0 justify-center">
+            <div className="h-48 w-48 rounded-full bg-zinc-800/60" />
+          </div>
         ))}
       </div>
     </div>

@@ -26,6 +26,13 @@ const EPISODE_GAP_REM = 1.5
 export const episodeShift = (focusedIndex: number) => Math.max(0, focusedIndex - 1) * (EPISODE_WIDTH_REM + EPISODE_GAP_REM)
 
 
+const ACTOR_WIDTH_REM = 14
+const ACTOR_GAP_REM = 1.5
+const ACTORS_VISIBLE = 7
+
+export const castShift = (focusedIndex: number, count: number) =>
+  Math.max(0, Math.min(focusedIndex - 1, count - ACTORS_VISIBLE)) * (ACTOR_WIDTH_REM + ACTOR_GAP_REM)
+
 export const listShift = (activeRow: number) => activeRow * ROW_HEIGHT_REM
 
 export const remToPx = (rem: number) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize)

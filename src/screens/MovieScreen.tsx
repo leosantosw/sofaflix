@@ -41,7 +41,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const { work, error, retry } = useWork('movie', id)
   const similar = useSimilar('movie', id)
   const cast = useMovieCast(id)
-  const { ref: content, style: lift, showEnd } = useLift()
+  const { ref: content, style: lift, reveal } = useLift()
   const { resume, forget } = useResumeEntry('movie', id)
   const [choosing, setChoosing] = useState(false)
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
@@ -130,9 +130,9 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
           <div className="px-20">
             <DetailInfo work={work ?? card} actions={actions} />
           </div>
-          {hasCast && <div className="mt-9 shrink-0">{cast ? <CastRow cast={cast} /> : <CastSkeleton />}</div>}
+          {hasCast && <div className="mt-9 shrink-0">{cast ? <CastRow cast={cast} onReveal={reveal} /> : <CastSkeleton />}</div>}
           <div className={`ml-8 shrink-0 ${hasCast ? 'mt-4' : '-mb-7'}`}>
-            {similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} onShow={showEnd} />}
+            {similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} onReveal={reveal} />}
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-naviga
 import { useEffect, useMemo } from 'react'
 import type { Kind, WorkCard } from '../api/types'
 import type { Row } from '../hooks/useCatalog'
+import type { Reveal } from '../hooks/useLift'
 import { CategoryRow } from './CategoryRow'
 
 const ignore = () => undefined
@@ -10,14 +11,16 @@ interface Props {
   kind: Kind
   works: WorkCard[]
   onSelect: (work: WorkCard) => void
-  onShow: (shown: boolean) => void
+  onReveal: Reveal
 }
 
-export function SimilarRow({ kind, works, onSelect, onShow }: Props) {
+export function SimilarRow({ kind, works, onSelect, onReveal }: Props) {
   const row = useMemo<Row>(() => ({ id: 'parecidos', title: 'Mais como este', items: works, total: works.length, page: 1 }), [works])
-  const { ref, focusKey, hasFocusedChild } = useFocusable({ focusKey: 'similar', trackChildren: true })
+  const { ref, focusKey, hasFocusedChild } = useFocusable<object, HTMLDivElement>({ focusKey: 'similar', trackChildren: true })
 
-  useEffect(() => onShow(hasFocusedChild), [hasFocusedChild, onShow])
+  useEffect(() => {
+    if (ref.current) onReveal(ref.current, hasFocusedChild)
+  }, [ref, hasFocusedChild, onReveal])
 
   return (
     <FocusContext.Provider value={focusKey}>

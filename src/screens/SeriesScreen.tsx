@@ -77,7 +77,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
   const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? opening
   const info = useSeason(id, current?.season)
   const items = useMemo(() => (current && info ? episodeItems(current, info.episodes) : null), [current, info])
-  const { ref: content, style: lift, showEnd } = useLift()
+  const { ref: content, style: lift, reveal } = useLift()
   const resumed = resume && resume.season === current?.season ? items?.findIndex((item) => item.episode === resume.episode) : undefined
   const initialIndex = Math.max(0, resumed ?? 0)
   const shown = items && (items.find((item) => item === focusedEpisode) ?? items[initialIndex])
@@ -258,7 +258,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
               )}
               {info && info.cast.length > 0 && (
                 <div className="mt-6">
-                  <CastRow cast={info.cast} onShow={showEnd} />
+                  <CastRow cast={info.cast} onReveal={reveal} />
                 </div>
               )}
             </div>
