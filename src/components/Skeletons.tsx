@@ -58,12 +58,29 @@ export function ActionsSkeleton() {
   )
 }
 
+const ACTORS = Array.from({ length: 10 }, (_, index) => index)
+
+export function CastSkeleton() {
+  return (
+    <div className="h-[17.5rem] animate-pulse px-20">
+      <div className={`h-8 w-28 ${BLOCK}`} />
+      <div className="mt-5 grid grid-cols-10 gap-6">
+        {ACTORS.map((actor) => (
+          <div key={actor} className="mx-auto h-36 w-36 rounded-full bg-zinc-800/60" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function EpisodesSkeleton() {
   return (
-    <div className="flex animate-pulse flex-col gap-3">
-      <div className={`mb-3 h-12 w-44 ${BLOCK}`} />
-      {ROW_POSTERS.map((row) => (
-        <div key={row} className={`h-24 ${BLOCK}`} />
+    <div className="flex animate-pulse gap-6 overflow-hidden px-20 py-3">
+      {ROW_POSTERS.map((card) => (
+        <div key={card} className="shrink-0">
+          <div className={`h-[13.5rem] w-[24rem] ${BLOCK}`} />
+          <div className={`mt-4 h-8 w-64 ${BLOCK}`} />
+        </div>
       ))}
     </div>
   )

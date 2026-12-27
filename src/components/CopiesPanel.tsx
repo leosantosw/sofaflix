@@ -23,7 +23,7 @@ export function CopiesPanel({ title, copies, onSelect, onClose }: Props) {
           <h2 className="mb-8 text-4xl font-bold">Escolha a cópia</h2>
           <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-12">
             {copies.map((torrent, index) => (
-              <TorrentRow key={torrent.id} torrent={torrent} title={title} autoFocus={index === 0} leavesLeft={false} onSelect={onSelect} />
+              <TorrentRow key={torrent.id} torrent={torrent} title={title} autoFocus={index === 0} onSelect={onSelect} />
             ))}
           </div>
         </div>

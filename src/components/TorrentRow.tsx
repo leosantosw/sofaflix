@@ -2,7 +2,6 @@ import { useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect } from 'react'
 import type { Torrent } from '../api/types'
 import { sourceName } from '../lib/format'
-import { leftToDetailActions } from '../navigation/detailActions'
 import { torrentKey } from '../navigation/focusKeys'
 import { revealForKeys } from '../navigation/inputMode'
 import { InstantIcon } from './InstantIcon'
@@ -12,15 +11,13 @@ interface Props {
   torrent: Torrent
   title: string
   autoFocus: boolean
-  leavesLeft?: boolean
   onSelect: (torrent: Torrent) => void
 }
 
-export function TorrentRow({ torrent, title, autoFocus, leavesLeft = true, onSelect }: Props) {
+export function TorrentRow({ torrent, title, autoFocus, onSelect }: Props) {
   const { ref, focused, focusSelf } = useFocusable({
     focusKey: torrentKey(torrent.id),
     onEnterPress: () => onSelect(torrent),
-    onArrowPress: (direction: string): boolean => !leavesLeft || leftToDetailActions(direction, ref.current),
     onFocus: () => revealForKeys(ref.current),
   })
 

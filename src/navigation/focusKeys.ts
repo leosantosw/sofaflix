@@ -19,5 +19,5 @@ export const genreKey = (id: string) => `genre-${id}`
 export const resultKey = (id: number) => `result-${id}`
 export const torrentKey = (torrentId: number) => `torrent-${torrentId}`
 export const seasonKey = (season: number) => `season-${season}`
-export const copyKey = (season: number, episode: number | 'pack', torrentId: number) => `copy-${season}-${episode}-${torrentId}`
+export const episodeKey = (season: number, episode: number | null) => `episode-${season}-${episode ?? 'pack'}`
 export const fileKey = (fileId: number) => `file-${fileId}`

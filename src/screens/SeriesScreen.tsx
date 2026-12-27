@@ -1,26 +1,33 @@
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { Torrent, WorkCard } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import { Backdrop } from '../components/Backdrop'
+import { CastRow } from '../components/CastRow'
+import { CopiesPanel } from '../components/CopiesPanel'
 import { DetailInfo } from '../components/DetailInfo'
-import { EpisodeRow } from '../components/EpisodeRow'
+import { EpisodeStrip } from '../components/EpisodeStrip'
+import { ListIcon, PlayIcon } from '../components/Icons'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
 import { SeasonTabs } from '../components/SeasonTabs'
-import { EpisodesSkeleton } from '../components/Skeletons'
+import { ActionsSkeleton, EpisodesSkeleton } from '../components/Skeletons'
 import { StreamOverlay } from '../components/StreamOverlay'
-import { TorrentRow } from '../components/TorrentRow'
 import { SAVE_KEY, SaveButton } from '../components/SaveButton'
 import { TrailerButton } from '../components/TrailerButton'
+import { VERSIONS_KEY, VersionsButton } from '../components/VersionsButton'
 import { useResumeEntry } from '../hooks/useResumeEntry'
+import { useSeason } from '../hooks/useSeason'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
-import type { ResumeEntry } from '../lib/continueWatching'
-import { byAvailability, groupSeasons, nextEpisode, type EpisodeRef, type Season } from '../lib/episodes'
+import { progressOf, type ResumeEntry } from '../lib/continueWatching'
+import { bestFirst, copyLabel } from '../lib/copies'
+import { episodeItems, firstOfSeason, groupSeasons, nextEpisode, type EpisodeItem, type EpisodeRef } from '../lib/episodes'
 import { episodeLabel } from '../lib/format'
+import { CAST_SHIFT_REM, SERIES_OVERVIEW_REM } from '../lib/layout'
 import { useBackHandler } from '../navigation/back'
-import { copyKey, torrentKey } from '../navigation/focusKeys'
+import { episodeKey, torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
 
 interface Props {
@@ -41,18 +48,17 @@ interface Playing {
 
 const present = (value: number | null | undefined) => (value === null || value === undefined ? undefined : value)
 
-function packLabel(torrent: Torrent) {
-  const end = torrent.seasonEnd
-  return end && end !== torrent.season ? `Temporadas ${torrent.season}–${end}` : 'Temporada completa'
+const WATCH_KEY = 'watch'
+const COPIES_KEY = 'more-copies'
+
+interface Choice {
+  title: string
+  copies: Torrent[]
+  item: EpisodeItem | null
+  returnTo: string
 }
 
-function firstCopyKey(season: Season | undefined) {
-  if (!season) return null
-  const [pack] = season.packs
-  if (pack) return copyKey(season.season, 'pack', pack.id)
-  const [first] = season.episodes
-  return first ? copyKey(season.season, first.episode, first.torrents[0].id) : null
-}
+const episodeTitle = ({ episode, info }: EpisodeItem) => (episode === null ? 'Temporada completa' : [`Episódio ${episode}`, info?.title].filter(Boolean).join(' · '))
 
 export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Props) {
   const { id } = card
@@ -64,7 +70,19 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
   const playing = useRef<Playing | null>(null)
   const { ref, focusKey } = useFocusable({ focusKey: 'series' })
 
-  const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? seasons[0]
+  const [focusedEpisode, setFocusedEpisode] = useState<EpisodeItem | null>(null)
+  const [choice, setChoice] = useState<Choice | null>(null)
+
+  const opening = seasons.find((season) => season.season > 0) ?? seasons[0]
+  const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? opening
+  const info = useSeason(id, current?.season)
+  const items = useMemo(() => (current && info ? episodeItems(current, info.episodes) : null), [current, info])
+  const [castShown, setCastShown] = useState(false)
+  const resumed = resume && resume.season === current?.season ? items?.findIndex((item) => item.episode === resume.episode) : undefined
+  const initialIndex = Math.max(0, resumed ?? 0)
+  const shown = items && (items.find((item) => item === focusedEpisode) ?? items[initialIndex])
+  const loose = useMemo(() => (work && !seasons.length ? bestFirst(work.torrents) : []), [work, seasons])
+  const first = useMemo(() => opening && firstOfSeason(opening), [opening])
 
   const stream = useStream(({ url, file, files, subtitles }) => {
     const current = playing.current
@@ -110,19 +128,34 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
       startNext(autoplay)
       return
     }
-    if (resume) {
-      setFocus(RESUME_KEY)
-      return
-    }
-    const target = seasons.length ? firstCopyKey(seasons[0]) : work.torrents[0] ? torrentKey(work.torrents[0].id) : null
-    if (target) setFocus(target)
-  }, [work, seasons, resume, autoplay])
+    setFocus(resume ? RESUME_KEY : first || loose.length ? WATCH_KEY : SAVE_KEY)
+  }, [work, resume, autoplay, first, loose])
 
   function play(torrent: Torrent, key: string, season?: number, episode?: number) {
     if (!torrent.infohash) return
     playing.current = { focusKey: key, hash: torrent.infohash, season, episode, startAt: 0 }
     const pack = episode === undefined
     stream.start(torrent.infohash, pack ? { season } : { season, episode }, pack)
+  }
+
+  function playFirst({ hash, season, episode }: EpisodeRef) {
+    playing.current = { focusKey: WATCH_KEY, hash, season, episode, startAt: 0 }
+    stream.start(hash, { season, episode })
+  }
+
+  function playItem(item: EpisodeItem, torrent: Torrent, key: string) {
+    play(torrent, key, current?.season, item.episode ?? undefined)
+  }
+
+  function playChoice(torrent: Torrent) {
+    const key = torrentKey(torrent.id)
+    if (choice?.item) playItem(choice.item, torrent, key)
+    else play(torrent, key, torrent.season ?? undefined, torrent.episode ?? undefined)
+  }
+
+  function closeChoice() {
+    if (choice) setFocus(choice.returnTo)
+    setChoice(null)
   }
 
   function continueFrom(entry: ResumeEntry, fromStart = false) {
@@ -152,73 +185,86 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
 
   if (error) return <Message fullScreen title="Não foi possível abrir a série" detail={error} action={{ label: 'Tentar de novo', onPress: retry }} />
 
+  const actions = work ? (
+    <>
+      {resume && <ResumeActions entry={resume} autoFocus={false} onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
+      {!resume && first && (
+        <ActionButton focusKey={WATCH_KEY} icon={<PlayIcon className="h-7 w-7" />} label="Assistir" detail={episodeLabel(first.season, first.episode)} primary onPress={() => playFirst(first)} />
+      )}
+      {!resume && !first && loose.length > 0 && (
+        <ActionButton
+          focusKey={WATCH_KEY}
+          icon={<PlayIcon className="h-7 w-7" />}
+          label="Assistir"
+          detail={copyLabel(loose[0])}
+          primary
+          onPress={() => play(loose[0], WATCH_KEY, loose[0].season ?? undefined, loose[0].episode ?? undefined)}
+        />
+      )}
+      {loose.length > 1 && (
+        <ActionButton
+          focusKey={COPIES_KEY}
+          icon={<ListIcon className="h-7 w-7" />}
+          label="Mais opções"
+          detail={`${loose.length} cópias`}
+          onPress={() => setChoice({ title: work.title, copies: loose, item: null, returnTo: COPIES_KEY })}
+        />
+      )}
+      <SaveButton kind="series" work={work} />
+      {work.trailer && <TrailerButton url={work.trailer} title={work.title} />}
+      {resume && <ForgetResumeButton onPress={forgetResume} />}
+    </>
+  ) : (
+    <ActionsSkeleton />
+  )
+
   return (
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="relative h-screen overflow-hidden">
         <Backdrop src={(work ?? card).backdrop} />
 
-        <div className="relative flex h-full gap-16 px-20 pb-16 pt-24">
-          <DetailInfo
-            work={work ?? card}
-            actions={
-              work && (
-              <>
-                {resume && <ResumeActions entry={resume} autoFocus={false} onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
-                <SaveButton kind="series" work={work} />
-                {work.trailer && <TrailerButton url={work.trailer} title={work.title} />}
-                {resume && <ForgetResumeButton onPress={forgetResume} />}
-              </>
-              )
-            }
-          />
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            {!work ? (
-              <EpisodesSkeleton />
-            ) : current ? (
-              <>
-                <div>
-                  <SeasonTabs seasons={seasons.map((season) => season.season)} selected={current.season} onPick={setSelected} />
-                </div>
-                <div className="no-scrollbar mt-6 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-6">
-                  {current.packs.length > 0 && (
-                    <EpisodeRow
-                      key={`${current.season}-pack`}
-                      season={current.season}
-                      episode="pack"
-                      label={packLabel(current.packs[0])}
-                      detail="Escolha o episódio ao abrir"
-                      torrents={current.packs}
-                      onSelect={(torrent, key) => play(torrent, key, current.season)}
-                    />
-                  )}
-                  {current.episodes.map(({ episode, torrents }) => (
-                    <EpisodeRow
-                      key={`${current.season}-${episode}`}
-                      season={current.season}
-                      episode={episode}
-                      label={`Episódio ${episode}`}
-                      torrents={torrents}
-                      onSelect={(torrent, key) => play(torrent, key, current.season, episode)}
-                    />
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="no-scrollbar mt-8 flex min-h-0 flex-col gap-3 overflow-y-auto pb-6">
-                {[...work.torrents].sort(byAvailability).map((torrent) => (
-                  <TorrentRow
-                    key={torrent.id}
-                    torrent={torrent}
-                    title={work.title}
-                    autoFocus={false}
-                    onSelect={(chosen) => play(chosen, torrentKey(chosen.id), chosen.season ?? undefined, chosen.episode ?? undefined)}
-                  />
-                ))}
-              </div>
-            )}
+        <div
+          className="relative flex h-full flex-col pt-12 transition-transform duration-300 ease-out will-change-transform"
+          style={{ transform: `translate3d(0, ${castShown ? -CAST_SHIFT_REM : 0}rem, 0)` }}
+        >
+          <div className="px-20">
+            <DetailInfo work={work ?? card} actions={actions} overviewRem={SERIES_OVERVIEW_REM} />
           </div>
+
+          {(!work || current) && (
+            <div className="mt-9">
+              {current ? <SeasonTabs seasons={seasons.map((season) => season.season)} selected={current.season} onPick={setSelected} /> : <div className="h-12" />}
+              <div className="mt-2">
+                {current && items ? (
+                  <EpisodeStrip
+                    key={current.season}
+                    season={current.season}
+                    items={items}
+                    initialIndex={initialIndex}
+                    fallback={work?.backdrop ?? null}
+                    watching={resume && !resume.upNext && resume.season === current.season && resume.episode !== null ? { episode: resume.episode, progress: progressOf(resume) } : null}
+                    onSelect={(item) => playItem(item, item.copies[0], episodeKey(current.season, item.episode))}
+                    onFocusItem={setFocusedEpisode}
+                  />
+                ) : (
+                  <EpisodesSkeleton />
+                )}
+              </div>
+              {shown && (
+                <div className="mt-3">
+                  <VersionsButton copies={shown.copies} onPress={() => setChoice({ title: episodeTitle(shown), copies: shown.copies, item: shown, returnTo: VERSIONS_KEY })} />
+                </div>
+              )}
+              {info && info.cast.length > 0 && (
+                <div className="mt-9">
+                  <CastRow cast={info.cast} onShow={setCastShown} />
+                </div>
+              )}
+            </div>
+          )}
         </div>
+
+        {choice && <CopiesPanel title={choice.title} copies={choice.copies} onSelect={playChoice} onClose={closeChoice} />}
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay

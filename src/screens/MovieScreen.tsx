@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Kind, Torrent, WorkCard } from '../api/types'
 import { ActionButton } from '../components/ActionButton'
 import { Backdrop } from '../components/Backdrop'
+import { CastRow } from '../components/CastRow'
 import { CopiesPanel } from '../components/CopiesPanel'
 import { DetailInfo } from '../components/DetailInfo'
 import { ListIcon, PlayIcon } from '../components/Icons'
@@ -11,15 +12,17 @@ import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/Re
 import { RESUME_KEY } from '../components/ResumeButton'
 import { SAVE_KEY, SaveButton } from '../components/SaveButton'
 import { SimilarRow } from '../components/SimilarRow'
-import { ActionsSkeleton } from '../components/Skeletons'
+import { ActionsSkeleton, CastSkeleton } from '../components/Skeletons'
 import { StreamOverlay } from '../components/StreamOverlay'
 import { TrailerButton } from '../components/TrailerButton'
+import { useMovieCast } from '../hooks/useMovieCast'
 import { useResumeEntry } from '../hooks/useResumeEntry'
 import { useSimilar } from '../hooks/useSimilar'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
 import { bestFirst, copyLabel } from '../lib/copies'
+import { SIMILAR_SHIFT_REM } from '../lib/layout'
 import { useBackHandler } from '../navigation/back'
 import { torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
@@ -37,6 +40,8 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const { id } = card
   const { work, error, retry } = useWork('movie', id)
   const similar = useSimilar('movie', id)
+  const cast = useMovieCast(id)
+  const [similarShown, setSimilarShown] = useState(false)
   const { resume, forget } = useResumeEntry('movie', id)
   const [choosing, setChoosing] = useState(false)
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
@@ -92,6 +97,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   if (error) return <Message fullScreen title="Não foi possível abrir o filme" detail={error} action={{ label: 'Tentar de novo', onPress: retry }} />
 
   const [best] = copies
+  const hasCast = cast === null || cast.length > 0
 
   const actions = work ? (
     <>
@@ -116,11 +122,17 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
       <div ref={ref} className="relative h-screen overflow-hidden">
         <Backdrop src={(work ?? card).backdrop} />
 
-        <div className="relative flex h-full flex-col justify-between pt-12">
+        <div
+          className={`relative flex h-full flex-col pt-12 transition-transform duration-300 ease-out will-change-transform ${hasCast ? '' : 'justify-between'}`}
+          style={{ transform: `translate3d(0, ${hasCast && similarShown ? -SIMILAR_SHIFT_REM : 0}rem, 0)` }}
+        >
           <div className="px-20">
-            <DetailInfo wide work={work ?? card} actions={actions} />
+            <DetailInfo work={work ?? card} actions={actions} />
           </div>
-          <div className="-mb-7 ml-8 shrink-0">{similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} />}</div>
+          {hasCast && <div className="mt-9 shrink-0">{cast ? <CastRow cast={cast} /> : <CastSkeleton />}</div>}
+          <div className={`ml-8 shrink-0 ${hasCast ? 'mt-4' : '-mb-7'}`}>
+            {similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} onShow={setSimilarShown} />}
+          </div>
         </div>
 
         {choosing && <CopiesPanel title={(work ?? card).title} copies={copies} onSelect={(torrent) => play(torrent, torrentKey(torrent.id))} onClose={closeCopies} />}

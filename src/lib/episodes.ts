@@ -1,4 +1,6 @@
+import type { EpisodeInfo } from '../api/extras'
 import type { Torrent, VideoFile } from '../api/types'
+import { bestFirst } from './copies'
 
 export interface EpisodeRef {
   hash: string
@@ -15,6 +17,12 @@ export interface Season {
   season: number
   packs: Torrent[]
   episodes: Episode[]
+}
+
+export interface EpisodeItem {
+  episode: number | null
+  copies: Torrent[]
+  info: EpisodeInfo | null
 }
 
 const lastSeason = (torrent: Torrent) => torrent.seasonEnd ?? torrent.season ?? 0
@@ -54,7 +62,7 @@ export const groupSeasons = (torrents: Torrent[]): Season[] =>
   seasonNumbers(torrents).map((season) => ({ season, packs: packsOf(torrents, season), episodes: episodesOf(torrents, season) }))
 
 function preferredHash(copies: Torrent[], like?: Torrent) {
-  const playable = copies.filter((copy) => copy.infohash)
+  const playable = bestFirst(copies)
   const chosen =
     (like && playable.find((copy) => copy.language === like.language && copy.resolution === like.resolution)) ??
     (like && playable.find((copy) => copy.language === like.language)) ??
@@ -78,7 +86,7 @@ function laterInSeason(season: Season, after: number, like?: Torrent): EpisodeRe
   return null
 }
 
-function firstOfSeason(season: Season, like?: Torrent): EpisodeRef | null {
+export function firstOfSeason(season: Season, like?: Torrent): EpisodeRef | null {
   const opening = season.episodes.find((item) => item.episode === 1)
   const openingHash = opening && preferredHash(opening.torrents, like)
   if (openingHash) return { hash: openingHash, season: season.season, episode: 1 }
@@ -103,6 +111,22 @@ export function nextEpisode(seasons: Season[], current: EpisodeRef, files: Video
     if (first) return first
   }
   return null
+}
+
+const today = () => new Date().toLocaleDateString('sv-SE')
+
+export function episodeItems({ packs, episodes }: Season, infos: EpisodeInfo[]): EpisodeItem[] {
+  const now = today()
+  const byNumber = new Map(infos.map((info) => [info.episode, info]))
+  const own = new Map(episodes.map((item) => [item.episode, item.torrents]))
+  const inPacks = packs.length ? infos.filter((info) => info.airDate && info.airDate <= now).map((info) => info.episode) : []
+
+  const items: EpisodeItem[] = [...new Set([...own.keys(), ...inPacks])]
+    .sort((a, b) => a - b)
+    .map((episode) => ({ episode, copies: bestFirst([...(own.get(episode) ?? []), ...packs]), info: byNumber.get(episode) ?? null }))
+
+  if (packs.length && !inPacks.length) items.unshift({ episode: null, copies: bestFirst(packs), info: null })
+  return items.filter((item) => item.copies.length)
 }
 
 export const isPack = (torrent: Torrent) => torrent.episode === null || torrent.episode === undefined || Boolean(torrent.episodeEnd)
