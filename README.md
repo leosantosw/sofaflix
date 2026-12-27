@@ -1,7 +1,7 @@
-# tracker-indexer TV
+# Sofáflix
 
-App para TVs LG (webOS) que navega e toca os filmes do
-[tracker-indexer](../tracker-indexer). Roda no navegador do computador para
+App para TVs LG (webOS) que navega e toca os filmes e séries do
+[tracker-indexer](https://github.com/leosantosw/tracker-indexer). Roda no navegador do computador para
 desenvolver e vira um `.ipk` para instalar na TV.
 
 **Stack:** Vite + React + TypeScript, Tailwind CSS 3, navegação por controle com
