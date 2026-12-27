@@ -20,6 +20,10 @@ O Sofáflix é a tela; quem monta o catálogo e entrega o vídeo é o
 [tracker-indexer](https://github.com/leosantosw/tracker-indexer), que você roda
 no seu próprio servidor. O app não hospeda nem inclui nenhum conteúdo.
 
+![Home de filmes, com o título em destaque no topo e as categorias abaixo](docs/home.webp)
+
+![Página de uma série, com as temporadas e os episódios](docs/serie.webp)
+
 ## O que ele faz
 
 - 🍿 **Home por categorias**, com destaque no topo, e separada em filmes e séries
@@ -186,6 +190,7 @@ e as ferramentas oficiais da LG ([`@webos-tools/cli`](https://www.npmjs.com/pack
 ## Estrutura
 
 ```
+docs/              imagens deste README
 public/            appinfo.json, ícones, abertura e trailer.html (a página-ponte do YouTube)
 service/           serviço da TV que serve o trailer.html por http local
 scripts/           empacotamento: junta o app e o serviço num .ipk só
