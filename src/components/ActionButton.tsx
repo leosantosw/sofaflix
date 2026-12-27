@@ -30,7 +30,7 @@ export function ActionButton({ focusKey, icon, label, detail, progress, primary 
       type="button"
       onClick={onPress}
       onMouseEnter={() => focusSelf()}
-      className={`relative flex h-[4.5rem] w-full shrink-0 items-center gap-4 overflow-hidden rounded-xl px-6 text-left ${tone(primary, focused)}`}
+      className={`relative flex h-16 w-full shrink-0 items-center gap-3 overflow-hidden rounded-xl px-5 text-left ${tone(primary, focused)}`}
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center">{icon}</span>
       <span className="min-w-0 leading-tight">

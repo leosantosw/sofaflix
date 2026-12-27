@@ -25,7 +25,7 @@ export function ResumeButton({ entry, autoFocus, onPress }: Props) {
     <ActionButton
       focusKey={RESUME_KEY}
       icon={<PlayIcon className="h-7 w-7" />}
-      label={entry.upNext ? 'Próximo episódio' : 'Continuar assistindo'}
+      label={entry.upNext ? 'Próximo episódio' : 'Continuar'}
       detail={detail}
       progress={entry.upNext ? undefined : progressOf(entry)}
       primary

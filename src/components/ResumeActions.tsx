@@ -16,11 +16,11 @@ export function ResumeActions({ entry, autoFocus, onResume, onRestart }: Props) 
   return (
     <>
       <ResumeButton entry={entry} autoFocus={autoFocus} onPress={onResume} />
-      {!entry.upNext && <ActionButton focusKey={RESTART_KEY} icon={<RestartIcon className="h-7 w-7" />} label="Desde o início" onPress={onRestart} />}
+      {!entry.upNext && <ActionButton focusKey={RESTART_KEY} icon={<RestartIcon className="h-7 w-7" />} label="Reiniciar" onPress={onRestart} />}
     </>
   )
 }
 
 export function ForgetResumeButton({ onPress }: { onPress: () => void }) {
-  return <ActionButton focusKey="forget" icon={<XIcon className="h-7 w-7" />} label="Remover do Continuar" onPress={onPress} />
+  return <ActionButton focusKey="forget" icon={<XIcon className="h-7 w-7" />} label="Remover" onPress={onPress} />
 }

@@ -21,7 +21,7 @@ function DetailActions({ children }: { children: ReactNode }) {
 
   return (
     <FocusContext.Provider value={focusKey}>
-      <div ref={ref} className="mt-8 flex gap-4 [&>button]:w-auto [&>button]:pr-8">
+      <div ref={ref} className="mt-8 flex gap-3 [&>button]:w-auto [&>button]:pr-6">
         {children}
       </div>
     </FocusContext.Provider>

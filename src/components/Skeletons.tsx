@@ -50,10 +50,10 @@ export function GridSkeleton() {
 
 export function ActionsSkeleton() {
   return (
-    <div className="flex animate-pulse gap-4">
-      <div className={`h-[4.5rem] w-[24rem] ${BLOCK}`} />
-      <div className={`h-[4.5rem] w-[11rem] ${BLOCK}`} />
-      <div className={`h-[4.5rem] w-[11rem] ${BLOCK}`} />
+    <div className="flex animate-pulse gap-3">
+      <div className={`h-16 w-[18rem] ${BLOCK}`} />
+      <div className={`h-16 w-[9rem] ${BLOCK}`} />
+      <div className={`h-16 w-[9rem] ${BLOCK}`} />
     </div>
   )
 }
