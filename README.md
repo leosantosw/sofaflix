@@ -68,10 +68,15 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 | Série | abas por temporada e, em cada uma, os episódios com uma ficha por cópia. Pacote de temporada inteira aparece como *Temporada completa* e, ao abrir, mostra a lista de episódios |
 | Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina |
 | Trailer | botão *Trailer* no detalhe: toca o vídeo do YouTube dentro do app, com os mesmos controles do player |
-| Player | OK pausa, ◀ ▶ voltam/avançam 10 s, ▼ leva aos botões de legenda, áudio e ajustes da legenda, Voltar sai |
+| Player | OK pausa, ◀ ▶ voltam/avançam 10 s, ▼ leva aos botões de legenda, áudio e ajustes da legenda, Voltar sai. Em série, *Pular abertura* e, nos créditos, *Próximo episódio*, que começa sozinho em 10 s (Voltar cancela) |
 
 O link do vídeo nunca é guardado: ele expira, então cada vez que você assiste o
 app pede um novo.
+
+**Abertura e créditos.** Os tempos vêm do servidor (`/api/series/:id/segments`) e as regras ficam em
+`src/lib/skip.ts`. A contagem só acontece quando os créditos vão até o fim do episódio: havendo cena depois,
+o botão é *Pular créditos*; sem marcação, ou se o vídeo tiver outra duração, *Próximo episódio* aparece nos
+últimos 20 s e o próximo só começa quando o atual termina.
 
 **Legendas.** O menu junta duas origens: as embutidas no vídeo, que a TV só mostra
 pelo serviço `com.webos.media` (não aparecem em `video.textTracks`), e os `.srt`/`.vtt`

@@ -33,5 +33,10 @@ export function useResumeTracker(ref: RefObject<HTMLVideoElement | null>, target
     }
   }, [ref, target, flush])
 
-  return flush
+  const finish = useCallback(() => {
+    last.current.position = last.current.duration
+    flush()
+  }, [flush])
+
+  return { save: flush, finish }
 }

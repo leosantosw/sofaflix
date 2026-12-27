@@ -1,9 +1,10 @@
 import { FocusContext, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { Torrent, WorkCard } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
 import { DetailInfo } from '../components/DetailInfo'
 import { EpisodeRow } from '../components/EpisodeRow'
+import { LoadingCover } from '../components/LoadingCover'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
@@ -17,7 +18,7 @@ import { useResumeEntry } from '../hooks/useResumeEntry'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
-import { byAvailability, groupSeasons, nextEpisode, type Season } from '../lib/episodes'
+import { byAvailability, groupSeasons, nextEpisode, type EpisodeRef, type Season } from '../lib/episodes'
 import { episodeLabel } from '../lib/format'
 import { useBackHandler } from '../navigation/back'
 import { copyKey, torrentKey } from '../navigation/focusKeys'
@@ -25,6 +26,7 @@ import type { NowPlaying } from './PlayerScreen'
 
 interface Props {
   card: WorkCard
+  next?: EpisodeRef
   onPlay: (url: string, info: NowPlaying) => void
 }
 
@@ -51,7 +53,7 @@ function firstCopyKey(season: Season | undefined) {
   return first ? copyKey(season.season, first.episode, first.torrents[0].id) : null
 }
 
-export function SeriesScreen({ card, onPlay }: Props) {
+export function SeriesScreen({ card, next: autoplay, onPlay }: Props) {
   const { id } = card
   const { work, error, retry } = useWork('series', id)
   const seasons = useMemo(() => (work ? groupSeasons(work.torrents) : []), [work])
@@ -94,16 +96,25 @@ export function SeriesScreen({ card, onPlay }: Props) {
   })
   const overlayOpen = stream.state.phase !== 'idle'
 
+  const startNext = useEffectEvent((episode: EpisodeRef) => {
+    playing.current = { focusKey: RESUME_KEY, ...episode, startAt: 0 }
+    stream.start(episode.hash, { season: episode.season, episode: episode.episode })
+  })
+
   useEffect(() => {
     if (!work || placed.current) return
     placed.current = true
+    if (autoplay) {
+      startNext(autoplay)
+      return
+    }
     if (resume) {
       setFocus(RESUME_KEY)
       return
     }
     const target = seasons.length ? firstCopyKey(seasons[0]) : work.torrents[0] ? torrentKey(work.torrents[0].id) : null
     if (target) setFocus(target)
-  }, [work, seasons, resume])
+  }, [work, seasons, resume, autoplay])
 
   function play(torrent: Torrent, key: string, season?: number, episode?: number) {
     if (!torrent.infohash) return
@@ -200,6 +211,8 @@ export function SeriesScreen({ card, onPlay }: Props) {
             )}
           </div>
         </div>
+
+        {autoplay && !work && <LoadingCover work={card} message="Preparando o próximo episódio…" />}
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay

@@ -21,7 +21,7 @@ export function TrailerOverlay({ url, title, onClose }: Props) {
   useBackHandler(onClose)
   usePlayerKeys((key) => {
     hud.show()
-    if (key === 'ok') toggle()
+    if (key === 'ok' || key === 'playPause') toggle()
     else if (key === 'left') jump(-SEEK_S)
     else if (key === 'right') jump(SEEK_S)
   })

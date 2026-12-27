@@ -2,10 +2,11 @@ import { pause, resume } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { KEY, isKey } from '../../navigation/keys'
 
-export type PlayerKey = 'ok' | 'left' | 'right' | 'up' | 'down' | 'forward' | 'rewind'
+export type PlayerKey = 'ok' | 'playPause' | 'left' | 'right' | 'up' | 'down' | 'forward' | 'rewind'
 
 const MAP: Array<[readonly number[], PlayerKey]> = [
-  [KEY.playPause, 'ok'],
+  [KEY.ok, 'ok'],
+  [KEY.playPause, 'playPause'],
   [KEY.left, 'left'],
   [KEY.right, 'right'],
   [KEY.up, 'up'],

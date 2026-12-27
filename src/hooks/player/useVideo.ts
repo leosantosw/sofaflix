@@ -204,6 +204,7 @@ export function useVideo(ref: RefObject<HTMLVideoElement | null>, { url, startAt
       },
       seekTo(seconds) {
         video.currentTime = Math.max(0, seconds)
+        update({ current: video.currentTime })
       },
     }
 

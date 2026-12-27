@@ -1,6 +1,7 @@
 export const KEY = {
   back: [461, 27, 8],
-  playPause: [13, 32, 415, 19, 179],
+  ok: [13, 32],
+  playPause: [415, 19, 179],
   left: [37],
   right: [39],
   up: [38],

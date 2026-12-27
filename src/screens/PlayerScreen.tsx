@@ -10,14 +10,17 @@ import { PlayerControls } from '../components/player/PlayerControls'
 import { PlayerMenu } from '../components/player/PlayerMenu'
 import { PlayerToast } from '../components/player/PlayerToast'
 import { PointerButton } from '../components/player/PointerButton'
+import { SkipButton } from '../components/player/SkipButton'
 import { useAudioTracks } from '../hooks/player/useAudioTracks'
 import { useFullscreen } from '../hooks/player/useFullscreen'
 import { usePlayerHud } from '../hooks/player/usePlayerHud'
 import { usePlayerKeys } from '../hooks/player/usePlayerKeys'
 import { usePlayerMenu } from '../hooks/player/usePlayerMenu'
+import { useSkipOffer } from '../hooks/player/useSkipOffer'
 import { useResumeTracker } from '../hooks/player/useResumeTracker'
 import { useSubtitles } from '../hooks/player/useSubtitles'
 import { useVideo } from '../hooks/player/useVideo'
+import type { EpisodeRef } from '../lib/episodes'
 import type { ResumeTarget } from '../lib/continueWatching'
 import { isWebOS } from '../lib/webos'
 import { useBackHandler } from '../navigation/back'
@@ -39,18 +42,25 @@ export interface NowPlaying {
 interface Props extends NowPlaying {
   url: string
   onExit: () => void
+  onNext: (next: EpisodeRef) => void
 }
 
-export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, onExit }: Props) {
+export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, onExit, onNext }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const desktop = !isWebOS()
-  const saveProgress = useResumeTracker(ref, resume)
+  const progress = useResumeTracker(ref, resume)
   const exit = useCallback(() => {
-    saveProgress()
+    progress.save()
     onExit()
-  }, [saveProgress, onExit])
-  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, onEnded: exit, refreshUrl: refresherFor(resume) })
+  }, [progress, onExit])
+  const next = resume?.next
+  const playNext = () => {
+    if (!next) return exit()
+    progress.finish()
+    onNext(next)
+  }
+  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, onEnded: playNext, refreshUrl: refresherFor(resume) })
   const audio = useAudioTracks(ref, url)
   const subtitles = useSubtitles(ref, url, files)
   const hud = usePlayerHud(state.playing)
@@ -63,8 +73,21 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
   const menu = usePlayerMenu({ audio, subtitles })
   const visible = menu.opened !== 'style' && (hud.visible || !menu.seeking || overControls)
 
+  const skip = useSkipOffer(state, resume, hud.visible)
+  const offer = menu.seeking ? skip.offer : null
+  const countingDown = Boolean(offer) && skip.countingDown
+  useBackHandler(skip.dismiss, countingDown)
+
+  function acceptOffer() {
+    if (!offer) return
+    if (offer.kind === 'next') playNext()
+    else seekTo(offer.to)
+  }
+
   usePlayerKeys((key) => {
+    if (key === 'ok' && offer) return acceptOffer()
     hud.show()
+    if (key === 'playPause') return toggle()
     if (key === 'forward') return jump(JUMP_S)
     if (key === 'rewind') return jump(-JUMP_S)
     if (menu.handleKey(key)) return
@@ -126,6 +149,11 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
               leaving={cover === 'leaving'}
               onGone={() => setCover('gone')}
             />
+          )}
+          {offer && (
+            <div className={`absolute bottom-20 right-20 transition-transform duration-300 ${visible ? '-translate-y-[14rem]' : ''}`}>
+              <SkipButton key={offer.kind} kind={offer.kind} countingDown={countingDown} onPress={acceptOffer} />
+            </div>
           )}
           <PlayerMenu menu={menu} subtitles={subtitles} audioCount={audio.tracks.length} pointer={desktop} />
           {audio.autoPicked && (

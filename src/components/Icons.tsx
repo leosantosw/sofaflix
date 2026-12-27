@@ -28,6 +28,14 @@ export function ListIcon({ className = 'h-8 w-8' }: IconProps) {
   )
 }
 
+export function SkipIcon({ className = 'h-8 w-8' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="m5 5 10 7-10 7V5ZM19 5v14" fill="currentColor" />
+    </svg>
+  )
+}
+
 export function TvIcon({ className = 'h-8 w-8' }: IconProps) {
   return (
     <svg {...stroke} className={className}>

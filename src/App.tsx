@@ -5,6 +5,7 @@ import { useCatalog } from './hooks/useCatalog'
 import { useOnDemand } from './hooks/useOnDemand'
 import { useSearch } from './hooks/useSearch'
 import { useServerCache } from './hooks/useServerCache'
+import type { EpisodeRef } from './lib/episodes'
 import { hideSplash } from './lib/splash'
 import type { Section } from './navigation/focusKeys'
 import { useBackHandler } from './navigation/back'
@@ -15,8 +16,10 @@ import { SeriesScreen } from './screens/SeriesScreen'
 
 type Route =
   | { screen: 'home' }
-  | { screen: 'detail'; kind: Kind; card: WorkCard }
+  | { screen: 'detail'; kind: Kind; card: WorkCard; next?: EpisodeRef }
   | ({ screen: 'player'; url: string } & NowPlaying)
+
+const played = (route: Route): Route => (route.screen === 'detail' ? { ...route, next: undefined } : route)
 
 export default function App() {
   const [section, setSection] = useState<Section>('movie')
@@ -33,7 +36,11 @@ export default function App() {
 
   const push = useCallback((next: Route) => setStack((current) => [...current, next]), [])
   const back = useCallback(() => setStack((current) => current.slice(0, -1)), [])
-  const play = useCallback((url: string, info: NowPlaying) => push({ screen: 'player', url, ...info }), [push])
+  const play = useCallback((url: string, info: NowPlaying) => setStack((current) => [...current.map(played), { screen: 'player', url, ...info }]), [])
+  const playNext = useCallback(
+    (next: EpisodeRef) => setStack((current) => current.slice(0, -1).map((item, index, all) => (item.screen === 'detail' && index === all.length - 1 ? { ...item, next } : item))),
+    [],
+  )
   const open = useCallback((kind: Kind, card: WorkCard) => push({ screen: 'detail', kind, card }), [push])
 
   const settled = movies.status === 'ready' || movies.status === 'error'
@@ -46,12 +53,12 @@ export default function App() {
 
   if (route.screen === 'player') {
     const { url, title, subtitle, subtitles, resume, startAt } = route
-    return <PlayerScreen url={url} title={title} subtitle={subtitle} subtitles={subtitles} resume={resume} startAt={startAt} onExit={back} />
+    return <PlayerScreen url={url} title={title} subtitle={subtitle} subtitles={subtitles} resume={resume} startAt={startAt} onExit={back} onNext={playNext} />
   }
 
   if (route.screen === 'detail') {
     return route.kind === 'series' ? (
-      <SeriesScreen key={route.card.id} card={route.card} onPlay={play} />
+      <SeriesScreen key={route.card.id} card={route.card} next={route.next} onPlay={play} />
     ) : (
       <MovieScreen key={route.card.id} card={route.card} onPlay={play} onOpen={open} />
     )

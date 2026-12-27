@@ -18,6 +18,7 @@ export default {
           'linear-gradient(to top, rgb(9 9 11), rgb(9 9 11 / 0.4), rgb(9 9 11 / 0)), linear-gradient(to right, rgb(9 9 11), rgb(9 9 11 / 0.8), rgb(9 9 11 / 0))',
       },
       keyframes: {
+        ring: { to: { strokeDashoffset: '0' } },
         'slide-across': { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(300%)' } },
         'fade-in': { from: { opacity: '0' }, to: { opacity: '0.6' } },
         appear: { from: { opacity: '0' }, to: { opacity: '1' } },
@@ -27,6 +28,7 @@ export default {
         rise: { from: { opacity: '0', transform: 'translateY(1.5rem)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
+        ring: 'ring 10s linear forwards',
         'slide-across': 'slide-across 1.4s ease-in-out infinite',
         'fade-in': 'fade-in 400ms ease-out',
         appear: 'appear 250ms ease-out',
