@@ -17,23 +17,13 @@
         inset: 0;
         z-index: 100;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 28px;
-        background: radial-gradient(circle at 50% 42%, #10291d, #09090b 46%);
+        background: radial-gradient(circle at 50% 50%, #10291d, #09090b 46%);
         transition: opacity 450ms ease-out;
       }
       #splash svg {
         transition: transform 450ms ease-out;
-      }
-      #splash i {
-        width: 200px;
-        height: 4px;
-        margin-top: 20px;
-        border-radius: 4px;
-        background: linear-gradient(to right, #12b76a, #12b76a) 0 0 / 0 100% no-repeat rgb(255 255 255 / 0.12);
-        animation: splash-fill 900ms ease-out forwards;
       }
       #splash.leaving {
         opacity: 0;
@@ -41,16 +31,11 @@
       #splash.leaving svg {
         transform: scale(1.06);
       }
-      @keyframes splash-fill {
-        to {
-          background-size: 100% 100%;
-        }
-      }
     </style>
   </head>
   <body>
     <div id="splash">
-      <svg viewBox="0 0 512 512" width="300" height="300">
+      <svg viewBox="41 82 446 384" width="262" height="225">
         <g fill="#3f3f46">
           <rect x="41" y="82" width="287" height="92" rx="26" />
           <rect x="41" y="195" width="287" height="92" rx="26" />
@@ -62,7 +47,6 @@
         <path d="M376 336 461 440" stroke="#12b76a" stroke-width="52" stroke-linecap="round" />
         <circle cx="308" cy="267" r="87" fill="#fff" fill-opacity="0.14" stroke="#12b76a" stroke-width="33" />
       </svg>
-      <i></i>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
