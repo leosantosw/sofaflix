@@ -20,9 +20,9 @@ O Sofáflix é a tela; quem monta o catálogo e entrega o vídeo é o
 [tracker-indexer](https://github.com/leosantosw/tracker-indexer), que você roda
 no seu próprio servidor. O app não hospeda nem inclui nenhum conteúdo.
 
-![Home de filmes, com o título em destaque no topo e as categorias abaixo](docs/home.webp)
+![Home de filmes, na categoria Populares de 2026](docs/home.webp)
 
-![Página de uma série, com as temporadas e os episódios](docs/serie.webp)
+![Página do Dragon Ball Z, com as temporadas e os episódios](docs/serie.webp)
 
 ## O que ele faz
 
