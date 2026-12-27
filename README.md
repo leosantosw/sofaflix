@@ -1,28 +1,60 @@
+<div align="center">
+
+<img src="public/largeIcon.png" width="120" alt="Ícone do Sofáflix">
+
 # Sofáflix
 
-App para TVs LG (webOS) que navega e toca os filmes e séries do
-[tracker-indexer](https://github.com/leosantosw/tracker-indexer). Roda no navegador do computador para
-desenvolver e vira um `.ipk` para instalar na TV.
+**Filmes e séries na TV da sala, sem sair do sofá.**
 
-**Stack:** Vite + React + TypeScript, Tailwind CSS 3, navegação por controle com
-[Norigin Spatial Navigation](https://github.com/NoriginMedia/norigin-spatial-navigation)
-e as ferramentas oficiais da LG ([`@webos-tools/cli`](https://www.npmjs.com/package/@webos-tools/cli)).
+App para TVs LG (webOS), feito para o controle remoto.
 
-## Rodando no computador
+![webOS](https://img.shields.io/badge/webOS-22%2B-12b76a?style=flat-square)
+![React](https://img.shields.io/badge/React-19-12b76a?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-12b76a?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-12b76a?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-12b76a?style=flat-square&logo=tailwindcss&logoColor=white)
 
-Precisa do tracker-indexer no ar (`npm run serve` lá).
+</div>
+
+O Sofáflix é a tela; quem monta o catálogo e entrega o vídeo é o
+[tracker-indexer](https://github.com/leosantosw/tracker-indexer), que você roda
+no seu próprio servidor. O app não hospeda nem inclui nenhum conteúdo.
+
+## O que ele faz
+
+- 🍿 **Home por categorias**, com destaque no topo, e separada em filmes e séries
+- ▶️ **Continuar assistindo** de onde parou, e lista de salvos
+- ⏭️ **Pular abertura** e **próximo episódio** automático nos créditos
+- 📺 **Séries por temporada**, com foto, nome e duração de cada episódio
+- 🎭 **Elenco**, trailer e títulos parecidos na página de detalhes
+- 💬 **Legendas e áudio** à escolha, com tamanho e posição ajustáveis
+- 🎮 **Feito para o controle**: setas, OK e Voltar, e também o ponteiro do Magic Remote
+
+## Começando
+
+Você precisa do Node 22 ou mais novo e do
+[tracker-indexer](https://github.com/leosantosw/tracker-indexer) no ar.
 
 ```bash
+git clone https://github.com/leosantosw/sofaflix.git
+cd sofaflix
 npm install
-cp .env.example .env     # ajuste VITE_API_URL e VITE_API_TOKEN (obrigatório)
+cp .env.example .env     # preencha o endereço e o token do servidor
 npm run dev              # http://localhost:5173
 ```
 
-Setas, Enter e Esc fazem o papel do controle. O mouse também funciona, como o
-ponteiro do Magic Remote.
+| Variável | O quê |
+|---|---|
+| `VITE_API_URL` | endereço do tracker-indexer |
+| `VITE_API_TOKEN` | o `API_TOKEN` do painel dele (*Configurações → Acesso*); obrigatório |
 
-No computador o navegador não toca MKV, HEVC nem áudio AC3 — a maioria dos
-releases. Para testar o player de verdade, use a TV.
+> [!WARNING]
+> O endereço e o token vão **dentro do app** na hora do build. Não publique o `.ipk`
+> nem a pasta `dist/`: quem tiver um dos dois consegue ler o seu token.
+
+No computador, setas, Enter e Esc fazem o papel do controle. O navegador não toca
+MKV, HEVC nem áudio AC3, que são a maioria dos vídeos: para testar o player de
+verdade, use a TV.
 
 ## Instalando na TV
 
@@ -73,13 +105,23 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 O link do vídeo nunca é guardado: ele expira, então cada vez que você assiste o
 app pede um novo.
 
-**Abertura e créditos.** *Pular abertura* aparece com o vídeo já tocando, até 15 s antes dela. Quando um episódio começa a partir do anterior, a abertura é pulada sozinha. O link do próximo é pedido
+<details>
+<summary><b>Abertura e créditos</b></summary>
+<br>
+
+*Pular abertura* aparece com o vídeo já tocando, até 15 s antes dela. Quando um episódio começa a partir do anterior, a abertura é pulada sozinha. O link do próximo é pedido
 assim que os créditos começam (`src/lib/preparedStream.ts`). Os tempos vêm do servidor (`/api/series/:id/segments`) e as regras ficam em
 `src/lib/skip.ts`. A contagem só acontece quando os créditos vão até o fim do episódio: havendo cena depois,
 o botão é *Pular créditos*; sem marcação, ou se o vídeo tiver outra duração, *Próximo episódio* aparece nos
 últimos 20 s e o próximo só começa quando o atual termina.
 
-**Legendas.** O menu junta duas origens: as embutidas no vídeo, que a TV só mostra
+</details>
+
+<details>
+<summary><b>Legendas</b></summary>
+<br>
+
+O menu junta duas origens: as embutidas no vídeo, que a TV só mostra
 pelo serviço `com.webos.media` (não aparecem em `video.textTracks`), e os `.srt`/`.vtt`
 do torrent, que o servidor manda em `subtitles` e entram como `<track>`. Se o arquivo
 não puder ser baixado pelo app, a TV baixa por conta própria. A TV desenha a embutida
@@ -88,17 +130,23 @@ tem dois valores: `css` e `native` (em posição, `native` maior sobe a legenda)
 informa o idioma da faixa: com duas em português, o menu numera. Legenda em imagem
 (PGS/VobSub) e `.ass` não são suportadas.
 
-**Navegação.** Setas movem o foco; ◀ no começo de uma linha abre o menu lateral,
+</details>
+
+<details>
+<summary><b>Navegação pelo controle</b></summary>
+<br>
+
+Setas movem o foco; ◀ no começo de uma linha abre o menu lateral,
 ▶ volta ao conteúdo. A home lembra onde você estava em Filmes e em Séries.
 
-### Por que Vite com `vite-plugin-singlefile`
+`src/navigation/layoutAdapter.ts` mede os itens focáveis no lugar da biblioteca de
+navegação, que recalculava a posição de cada pôster subindo a página inteira.
 
-A TV abre o app como arquivo local (`file://`), e o Chromium dela recusa
-carregar scripts de módulo do disco. O plugin embute JS e CSS dentro do
-`index.html`, e o problema some. O build mira o Chromium 87 (webOS 22, TVs de
-2022 em diante) e por isso usa o Tailwind 3: o 4 exige Chromium 111.
+</details>
 
-### Trailer
+<details>
+<summary><b>Trailer</b></summary>
+<br>
 
 O YouTube recusa tocar vídeo embutido numa página aberta como arquivo local
 (erro 153), e o app na TV é sempre `file://`. Por isso o trailer toca dentro de
@@ -106,14 +154,34 @@ O YouTube recusa tocar vídeo embutido numa página aberta como arquivo local
 serviço do app (`service/`, porta 8931) que vai no mesmo `.ipk`. O app conversa
 com a página por `postMessage` e desenha os próprios controles.
 
-### Abertura e fluidez
+</details>
+
+<details>
+<summary><b>Home que abre na hora</b></summary>
+<br>
 
 A última home fica guardada na TV (`src/lib/homeCache.ts`) e aparece na hora; a lista
 nova chega por trás e só troca o que está na tela se o título em foco continuar no
 mesmo lugar. Senão, vale na próxima abertura.
 
-`src/navigation/layoutAdapter.ts` mede os itens focáveis no lugar da biblioteca de
-navegação, que recalculava a posição de cada pôster subindo a página inteira.
+</details>
+
+<details>
+<summary><b>Por que Vite com vite-plugin-singlefile</b></summary>
+<br>
+
+A TV abre o app como arquivo local (`file://`), e o Chromium dela recusa
+carregar scripts de módulo do disco. O plugin embute JS e CSS dentro do
+`index.html`, e o problema some. O build mira o Chromium 87 (webOS 22, TVs de
+2022 em diante) e por isso usa o Tailwind 3: o 4 exige Chromium 111.
+
+</details>
+
+## Tecnologias
+
+React 19, TypeScript, Vite e Tailwind CSS 3, com navegação por
+[Norigin Spatial Navigation](https://github.com/NoriginMedia/norigin-spatial-navigation)
+e as ferramentas oficiais da LG ([`@webos-tools/cli`](https://www.npmjs.com/package/@webos-tools/cli)).
 
 ## Estrutura
 
@@ -134,3 +202,9 @@ src/
 │  └─ player/      controles do player: barra, botões, menus de legenda e áudio, tela de erro
 └─ screens/        Home, Filme, Série e Player
 ```
+
+## Créditos
+
+Capas, sinopses, elenco e fotos vêm da [TMDB](https://www.themoviedb.org), e os
+tempos de abertura e créditos, do [TheIntroDB](https://theintrodb.org). Este projeto
+usa a API da TMDB, mas não é endossado nem certificado por ela.
