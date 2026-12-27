@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { WorkTitle } from './WorkTitle'
 
 export interface CoverWork {
@@ -12,10 +11,9 @@ interface Props {
   message: string
   leaving?: boolean
   onGone?: () => void
-  children?: ReactNode
 }
 
-export function LoadingCover({ work, message, leaving = false, onGone, children }: Props) {
+export function LoadingCover({ work, message, leaving = false, onGone }: Props) {
   return (
     <div
       onTransitionEnd={onGone}
@@ -33,7 +31,6 @@ export function LoadingCover({ work, message, leaving = false, onGone, children 
           <div className="h-full w-1/3 animate-slide-across rounded-full bg-brand" />
         </div>
         <p className="mt-6 text-2xl text-zinc-300">{message}</p>
-        {children}
       </div>
     </div>
   )

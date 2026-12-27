@@ -51,17 +51,18 @@ interface Props {
 }
 
 export function StreamOverlay({ work, state, onClose, onCancelDownload, onChoose }: Props) {
-  const { ref, focusKey } = useFocusable({ focusKey: 'stream-overlay', isFocusBoundary: true })
+  const loading = state.phase === 'loading'
+  const { ref, focusKey, focusSelf } = useFocusable({ focusKey: 'stream-overlay', isFocusBoundary: true, onArrowPress: () => !loading })
+
+  useEffect(() => {
+    if (loading) focusSelf()
+  }, [loading, focusSelf])
 
   if (state.phase === 'loading') {
     return (
       <FocusContext.Provider value={focusKey}>
         <div ref={ref} className="absolute inset-0 z-40">
-          <LoadingCover work={work} message="Preparando o vídeo…">
-            <FocusButton autoFocus variant="secondary" onPress={onClose} className="mt-12">
-              Cancelar
-            </FocusButton>
-          </LoadingCover>
+          <LoadingCover work={work} message="Preparando o vídeo…" />
         </div>
       </FocusContext.Provider>
     )
