@@ -43,11 +43,12 @@ export interface NowPlaying {
 
 interface Props extends NowPlaying {
   url: string
+  onReady: () => void
   onExit: () => void
   onNext: (next: EpisodeRef) => void
 }
 
-export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, skipIntro = false, onExit, onNext }: Props) {
+export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, skipIntro = false, onReady, onExit, onNext }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const desktop = !isWebOS()
@@ -70,6 +71,11 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
   const [overControls, setOverControls] = useState(false)
   const [cover, setCover] = useState<'shown' | 'leaving' | 'gone'>('shown')
   if (cover === 'shown' && state.playing && !state.loading) setCover('leaving')
+
+  const ready = cover !== 'shown' || state.failure !== null
+  useEffect(() => {
+    if (ready) onReady()
+  }, [ready, onReady])
 
   useBackHandler(exit)
   const menu = usePlayerMenu({ audio, subtitles })

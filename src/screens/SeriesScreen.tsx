@@ -4,7 +4,6 @@ import type { Torrent, WorkCard } from '../api/types'
 import { Backdrop } from '../components/Backdrop'
 import { DetailInfo } from '../components/DetailInfo'
 import { EpisodeRow } from '../components/EpisodeRow'
-import { LoadingCover } from '../components/LoadingCover'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
@@ -28,6 +27,7 @@ interface Props {
   card: WorkCard
   next?: EpisodeRef
   onPlay: (url: string, info: NowPlaying) => void
+  onInterrupted: () => void
 }
 
 interface Playing {
@@ -54,7 +54,7 @@ function firstCopyKey(season: Season | undefined) {
   return first ? copyKey(season.season, first.episode, first.torrents[0].id) : null
 }
 
-export function SeriesScreen({ card, next: autoplay, onPlay }: Props) {
+export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Props) {
   const { id } = card
   const { work, error, retry } = useWork('series', id)
   const seasons = useMemo(() => (work ? groupSeasons(work.torrents) : []), [work])
@@ -139,8 +139,14 @@ export function SeriesScreen({ card, next: autoplay, onPlay }: Props) {
 
   function closeOverlay(action: () => void) {
     action()
+    onInterrupted()
     if (playing.current) setFocus(playing.current.focusKey)
   }
+
+  const interrupted = Boolean(error) || (overlayOpen && stream.state.phase !== 'loading')
+  useEffect(() => {
+    if (interrupted) onInterrupted()
+  }, [interrupted, onInterrupted])
 
   useBackHandler(() => closeOverlay(stream.close), overlayOpen)
 
@@ -213,8 +219,6 @@ export function SeriesScreen({ card, next: autoplay, onPlay }: Props) {
             )}
           </div>
         </div>
-
-        {autoplay && !work && <LoadingCover work={card} message="Preparando o próximo episódio…" />}
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay

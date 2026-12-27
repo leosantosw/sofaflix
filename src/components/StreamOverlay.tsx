@@ -62,7 +62,7 @@ export function StreamOverlay({ work, state, onClose, onCancelDownload, onChoose
     return (
       <FocusContext.Provider value={focusKey}>
         <div ref={ref} className="absolute inset-0 z-40">
-          <LoadingCover work={work} message="Preparando o vídeo…" />
+          <LoadingCover work={work} message="Carregando…" />
         </div>
       </FocusContext.Provider>
     )

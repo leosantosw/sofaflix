@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Kind, WorkCard } from './api/types'
+import { LoadingCover, type CoverWork } from './components/LoadingCover'
 import { ExitDialog } from './components/ExitDialog'
 import { useCatalog } from './hooks/useCatalog'
 import { useOnDemand } from './hooks/useOnDemand'
@@ -32,15 +33,20 @@ export default function App() {
   const sections: Section[] = instantOnly ? ['movie', 'series', 'demand', 'search'] : ['movie', 'series', 'search']
   const [stack, setStack] = useState<Route[]>([{ screen: 'home' }])
   const [exiting, setExiting] = useState(false)
+  const [cover, setCover] = useState<{ work: CoverWork; leaving: boolean } | null>(null)
   const route = stack[stack.length - 1]
 
   const push = useCallback((next: Route) => setStack((current) => [...current, next]), [])
-  const back = useCallback(() => setStack((current) => current.slice(0, -1)), [])
+  const uncover = useCallback(() => setCover((current) => current && { ...current, leaving: true }), [])
+  const back = useCallback(() => {
+    setStack((current) => current.slice(0, -1))
+    setCover(null)
+  }, [])
   const play = useCallback((url: string, info: NowPlaying) => setStack((current) => [...current.map(played), { screen: 'player', url, ...info }]), [])
-  const playNext = useCallback(
-    (next: EpisodeRef) => setStack((current) => current.slice(0, -1).map((item, index, all) => (item.screen === 'detail' && index === all.length - 1 ? { ...item, next } : item))),
-    [],
-  )
+  const playNext = (next: EpisodeRef) => {
+    if (route.screen === 'player') setCover({ work: { title: route.title, logo: route.resume?.logo, backdrop: route.resume?.backdrop }, leaving: false })
+    setStack((current) => current.slice(0, -1).map((item, index, all) => (item.screen === 'detail' && index === all.length - 1 ? { ...item, next } : item)))
+  }
   const open = useCallback((kind: Kind, card: WorkCard) => push({ screen: 'detail', kind, card }), [push])
 
   const settled = movies.status === 'ready' || movies.status === 'error'
@@ -51,31 +57,57 @@ export default function App() {
   useBackHandler(() => (stack.length > 1 ? back() : setExiting(true)))
   const cancelExit = useCallback(() => setExiting(false), [])
 
-  if (route.screen === 'player') {
-    const { url, title, subtitle, subtitles, resume, startAt, skipIntro } = route
-    return <PlayerScreen url={url} title={title} subtitle={subtitle} subtitles={subtitles} resume={resume} startAt={startAt} skipIntro={skipIntro} onExit={back} onNext={playNext} />
-  }
+  function renderScreen() {
+    if (route.screen === 'player') {
+      const { url, title, subtitle, subtitles, resume, startAt, skipIntro } = route
+      return (
+        <PlayerScreen
+          url={url}
+          title={title}
+          subtitle={subtitle}
+          subtitles={subtitles}
+          resume={resume}
+          startAt={startAt}
+          skipIntro={skipIntro}
+          onReady={uncover}
+          onExit={back}
+          onNext={playNext}
+        />
+      )
+    }
 
-  if (route.screen === 'detail') {
-    return route.kind === 'series' ? (
-      <SeriesScreen key={route.card.id} card={route.card} next={route.next} onPlay={play} />
-    ) : (
-      <MovieScreen key={route.card.id} card={route.card} onPlay={play} onOpen={open} />
+    if (route.screen === 'detail') {
+      return route.kind === 'series' ? (
+        <SeriesScreen key={route.card.id} card={route.card} next={route.next} onPlay={play} onInterrupted={uncover} />
+      ) : (
+        <MovieScreen key={route.card.id} card={route.card} onPlay={play} onOpen={open} />
+      )
+    }
+
+    return (
+      <>
+        <HomeScreen
+          section={section}
+          catalog={section === 'series' ? series : movies}
+          search={search}
+          onDemand={onDemand}
+          sections={sections}
+          onSectionChange={setSection}
+          onOpen={open}
+        />
+        {exiting && <ExitDialog onExit={() => window.close()} onCancel={cancelExit} />}
+      </>
     )
   }
 
   return (
     <>
-      <HomeScreen
-        section={section}
-        catalog={section === 'series' ? series : movies}
-        search={search}
-        onDemand={onDemand}
-        sections={sections}
-        onSectionChange={setSection}
-        onOpen={open}
-      />
-      {exiting && <ExitDialog onExit={() => window.close()} onCancel={cancelExit} />}
+      {renderScreen()}
+      {cover && (
+        <div className="fixed inset-0 z-50">
+          <LoadingCover work={cover.work} message="Carregando…" leaving={cover.leaving} onGone={() => setCover(null)} />
+        </div>
+      )}
     </>
   )
 }
