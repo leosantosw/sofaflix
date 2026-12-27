@@ -17,6 +17,7 @@ import { StreamOverlay } from '../components/StreamOverlay'
 import { SAVE_KEY, SaveButton } from '../components/SaveButton'
 import { TrailerButton } from '../components/TrailerButton'
 import { VERSIONS_KEY, VersionsButton } from '../components/VersionsButton'
+import { useLift } from '../hooks/useLift'
 import { useResumeEntry } from '../hooks/useResumeEntry'
 import { useSeason } from '../hooks/useSeason'
 import { useStream } from '../hooks/useStream'
@@ -25,7 +26,6 @@ import { progressOf, type ResumeEntry } from '../lib/continueWatching'
 import { bestFirst, copyLabel } from '../lib/copies'
 import { episodeItems, firstOfSeason, groupSeasons, nextEpisode, type EpisodeItem, type EpisodeRef } from '../lib/episodes'
 import { episodeLabel } from '../lib/format'
-import { CAST_SHIFT_REM, SERIES_OVERVIEW_REM } from '../lib/layout'
 import { useBackHandler } from '../navigation/back'
 import { episodeKey, torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
@@ -77,7 +77,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
   const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? opening
   const info = useSeason(id, current?.season)
   const items = useMemo(() => (current && info ? episodeItems(current, info.episodes) : null), [current, info])
-  const [castShown, setCastShown] = useState(false)
+  const { ref: content, style: lift, showEnd } = useLift()
   const resumed = resume && resume.season === current?.season ? items?.findIndex((item) => item.episode === resume.episode) : undefined
   const initialIndex = Math.max(0, resumed ?? 0)
   const shown = items && (items.find((item) => item === focusedEpisode) ?? items[initialIndex])
@@ -225,14 +225,15 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
 
         <div
           className="relative flex h-full flex-col pt-12 transition-transform duration-300 ease-out will-change-transform"
-          style={{ transform: `translate3d(0, ${castShown ? -CAST_SHIFT_REM : 0}rem, 0)` }}
+          ref={content}
+          style={lift}
         >
           <div className="px-20">
-            <DetailInfo work={work ?? card} actions={actions} overviewRem={SERIES_OVERVIEW_REM} />
+            <DetailInfo work={work ?? card} actions={actions} />
           </div>
 
           {(!work || current) && (
-            <div className="mt-9">
+            <div className="mt-7">
               {current ? <SeasonTabs seasons={seasons.map((season) => season.season)} selected={current.season} onPick={setSelected} /> : <div className="h-12" />}
               <div className="mt-2">
                 {current && items ? (
@@ -256,8 +257,8 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
                 </div>
               )}
               {info && info.cast.length > 0 && (
-                <div className="mt-9">
-                  <CastRow cast={info.cast} onShow={setCastShown} />
+                <div className="mt-6">
+                  <CastRow cast={info.cast} onShow={showEnd} />
                 </div>
               )}
             </div>

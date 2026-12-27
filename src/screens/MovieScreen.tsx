@@ -15,6 +15,7 @@ import { SimilarRow } from '../components/SimilarRow'
 import { ActionsSkeleton, CastSkeleton } from '../components/Skeletons'
 import { StreamOverlay } from '../components/StreamOverlay'
 import { TrailerButton } from '../components/TrailerButton'
+import { useLift } from '../hooks/useLift'
 import { useMovieCast } from '../hooks/useMovieCast'
 import { useResumeEntry } from '../hooks/useResumeEntry'
 import { useSimilar } from '../hooks/useSimilar'
@@ -22,7 +23,6 @@ import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
 import { bestFirst, copyLabel } from '../lib/copies'
-import { SIMILAR_SHIFT_REM } from '../lib/layout'
 import { useBackHandler } from '../navigation/back'
 import { torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
@@ -41,7 +41,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const { work, error, retry } = useWork('movie', id)
   const similar = useSimilar('movie', id)
   const cast = useMovieCast(id)
-  const [similarShown, setSimilarShown] = useState(false)
+  const { ref: content, style: lift, showEnd } = useLift()
   const { resume, forget } = useResumeEntry('movie', id)
   const [choosing, setChoosing] = useState(false)
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
@@ -124,14 +124,15 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
 
         <div
           className={`relative flex h-full flex-col pt-12 transition-transform duration-300 ease-out will-change-transform ${hasCast ? '' : 'justify-between'}`}
-          style={{ transform: `translate3d(0, ${hasCast && similarShown ? -SIMILAR_SHIFT_REM : 0}rem, 0)` }}
+          ref={content}
+          style={hasCast ? lift : undefined}
         >
           <div className="px-20">
             <DetailInfo work={work ?? card} actions={actions} />
           </div>
           {hasCast && <div className="mt-9 shrink-0">{cast ? <CastRow cast={cast} /> : <CastSkeleton />}</div>}
           <div className={`ml-8 shrink-0 ${hasCast ? 'mt-4' : '-mb-7'}`}>
-            {similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} onShow={setSimilarShown} />}
+            {similar.length > 0 && <SimilarRow kind="movie" works={similar} onSelect={openSimilar} onShow={showEnd} />}
           </div>
         </div>
 
