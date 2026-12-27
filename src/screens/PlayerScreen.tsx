@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { freshStreamUrl } from '../api/debrid'
 import type { SubtitleFile } from '../api/types'
 import { BackButton } from '../components/BackButton'
@@ -22,6 +22,7 @@ import { useSubtitles } from '../hooks/player/useSubtitles'
 import { useVideo } from '../hooks/player/useVideo'
 import type { EpisodeRef } from '../lib/episodes'
 import type { ResumeTarget } from '../lib/continueWatching'
+import { prepareStream } from '../lib/preparedStream'
 import { isWebOS } from '../lib/webos'
 import { useBackHandler } from '../navigation/back'
 
@@ -37,6 +38,7 @@ export interface NowPlaying {
   subtitles?: SubtitleFile[]
   resume?: ResumeTarget
   startAt?: number
+  skipIntro?: boolean
 }
 
 interface Props extends NowPlaying {
@@ -45,7 +47,7 @@ interface Props extends NowPlaying {
   onNext: (next: EpisodeRef) => void
 }
 
-export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, onExit, onNext }: Props) {
+export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, skipIntro = false, onExit, onNext }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const desktop = !isWebOS()
@@ -77,6 +79,19 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
   const offer = menu.seeking ? skip.offer : null
   const countingDown = Boolean(offer) && skip.countingDown
   useBackHandler(skip.dismiss, countingDown)
+
+  const ending = skip.offer !== null && skip.offer.kind !== 'intro'
+  useEffect(() => {
+    if (ending && next) prepareStream(next.hash, { season: next.season, episode: next.episode })
+  }, [ending, next])
+
+  const introEnd = skip.offer?.kind === 'intro' ? skip.offer.to : null
+  const introPending = useRef(skipIntro)
+  useEffect(() => {
+    if (introEnd === null || !introPending.current) return
+    introPending.current = false
+    seekTo(introEnd)
+  }, [introEnd, seekTo])
 
   function acceptOffer() {
     if (!offer) return

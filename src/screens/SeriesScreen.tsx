@@ -36,6 +36,7 @@ interface Playing {
   season?: number
   episode?: number
   startAt: number
+  skipIntro?: boolean
 }
 
 const present = (value: number | null | undefined) => (value === null || value === undefined ? undefined : value)
@@ -78,6 +79,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay }: Props) {
       title: work.title,
       subtitle: parts.filter(Boolean).join(' · ') || null,
       startAt: current.startAt,
+      skipIntro: current.skipIntro,
       subtitles,
       resume: {
         kind: 'series',
@@ -97,7 +99,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay }: Props) {
   const overlayOpen = stream.state.phase !== 'idle'
 
   const startNext = useEffectEvent((episode: EpisodeRef) => {
-    playing.current = { focusKey: RESUME_KEY, ...episode, startAt: 0 }
+    playing.current = { focusKey: RESUME_KEY, ...episode, startAt: 0, skipIntro: true }
     stream.start(episode.hash, { season: episode.season, episode: episode.episode })
   })
 

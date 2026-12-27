@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { cancelStream, failureMessage, requestStream, streamErrorMessage, streamStatus } from '../api/debrid'
+import { cancelStream, failureMessage, streamErrorMessage, streamStatus } from '../api/debrid'
 import type { ReadyStream, StreamStatus, VideoFile, Want } from '../api/types'
 import { STREAM_POLL_MS } from '../config'
+import { openStream } from '../lib/preparedStream'
 
 export type StreamState =
   | { phase: 'idle' }
@@ -68,7 +69,7 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
   }
 
   function start(hash: string, want: Want = {}, pick = false) {
-    begin({ hash, want, pick }, (request) => requestStream(request.hash, request.want))
+    begin({ hash, want, pick }, (request) => openStream(request.hash, request.want))
   }
 
   function choose(file: VideoFile) {
