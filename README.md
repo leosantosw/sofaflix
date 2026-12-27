@@ -18,7 +18,7 @@ App para TVs LG (webOS), feito para o controle remoto.
 
 ![Home de filmes, na categoria Populares de 2026](docs/home.webp)
 
-![Página do Dragon Ball Z, com as temporadas e os episódios](docs/serie.webp)
+![Página do Dragon Ball Super, com os episódios e as versões](docs/serie.webp)
 
 ## O que ele faz
 
