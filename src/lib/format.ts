@@ -10,8 +10,10 @@ export function clock(seconds: number) {
   return hours ? `${hours}:${pad(minutes)}:${pad(total % 60)}` : `${minutes}:${pad(total % 60)}`
 }
 
+const LONGEST_ETA_S = 24 * 3600
+
 export function eta(seconds: number | null) {
-  if (!seconds) return null
+  if (!seconds || seconds > LONGEST_ETA_S) return null
   const minutes = Math.ceil(seconds / 60)
   return minutes < 60 ? `cerca de ${minutes} min` : `cerca de ${Math.floor(minutes / 60)}h${pad(minutes % 60)}`
 }

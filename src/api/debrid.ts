@@ -15,6 +15,8 @@ export const requestStream = (hash: string, want: Want = {}) =>
 export const requestStreamSpendingRatio = (hash: string, want: Want = {}) =>
   request<StreamStatus>('/api/debrid/torrents', { method: 'POST', body: { hash, ...want, spendRatio: true } })
 
+export const isTemporary = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status === 429 || error.status >= 500)
+
 export const wouldSpendRatio = (error: unknown) => error instanceof ApiError && error.code === 'private_not_freeleech'
 
 export const streamStatus = (hash: string, want: Want = {}) =>

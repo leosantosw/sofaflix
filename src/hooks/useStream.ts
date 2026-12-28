@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { cancelStream, failureMessage, requestStreamSpendingRatio, streamErrorMessage, streamStatus, wouldSpendRatio } from '../api/debrid'
+import { cancelStream, failureMessage, isTemporary, requestStreamSpendingRatio, streamErrorMessage, streamStatus, wouldSpendRatio } from '../api/debrid'
 import type { ReadyStream, StreamStatus, VideoFile, Want } from '../api/types'
-import { STREAM_POLL_MS } from '../config'
+import { STREAM_POLL_FAILURES, STREAM_POLL_MS } from '../config'
 import { openStream } from '../lib/preparedStream'
 
 export type StreamState =
@@ -47,18 +47,22 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
     }
     if (result.status === 'downloading') {
       setState({ phase: 'downloading', progress: result.progress, eta: result.eta })
-      timer.current = window.setTimeout(() => follow(id, request, streamStatus(request.hash, request.want)), STREAM_POLL_MS)
-      return
+      return poll(id, request)
     }
     if (result.status === 'queued') return setState({ phase: 'queued' })
     setState({ phase: 'failed', message: failureMessage(result.reason) })
   }
 
-  function follow(id: number, request: Request, call: Promise<StreamStatus>) {
+  function poll(id: number, request: Request, failures = 0) {
+    timer.current = window.setTimeout(() => follow(id, request, streamStatus(request.hash, request.want), failures), STREAM_POLL_MS)
+  }
+
+  function follow(id: number, request: Request, call: Promise<StreamStatus>, failures: number | null = null) {
     call.then(
       (result) => id === run.current && settle(result, request, id),
       (error) => {
         if (id !== run.current) return
+        if (failures !== null && failures + 1 < STREAM_POLL_FAILURES && isTemporary(error)) return poll(id, request, failures + 1)
         setState(wouldSpendRatio(error) ? { phase: 'confirming', hash: request.hash } : { phase: 'failed', message: streamErrorMessage(error) })
       },
     )
