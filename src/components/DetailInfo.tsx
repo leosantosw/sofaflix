@@ -30,7 +30,7 @@ function DetailActions({ children }: { children: ReactNode }) {
 export function DetailInfo({ work, actions }: Props) {
   return (
     <aside className="flex shrink-0 flex-col justify-start">
-      <BackButton className="-mt-14 mb-10 self-start" />
+      <BackButton className="-mt-4 mb-6 self-start" />
       <div className="flex h-[11rem] items-end">
         <WorkTitle title={work.title} logo={work.logo} logoClassName="max-h-[11rem] max-w-[42rem]" textClassName="line-clamp-3 font-title text-[4rem] leading-[1.1]" />
       </div>
