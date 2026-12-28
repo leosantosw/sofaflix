@@ -55,5 +55,15 @@ export function bestFirst(torrents: Torrent[], minutes?: number | null, speed = 
     .sort((a, b) => byPreference(a, b) || lighter(a, b) || byResolution(a, b) || richer(a, b))
 }
 
+export interface CopySwitch {
+  copies: Torrent[]
+  season?: number
+  episode?: number
+  startAt: number
+}
+
+export const otherCopies = (copies: Torrent[], hash: string) =>
+  copies.filter((copy) => copy.infohash?.toLowerCase() !== hash.toLowerCase())
+
 export const copyLabel = (torrent: Torrent) =>
   [torrent.resolution, torrent.language && languageLabel(torrent.language), torrent.size].filter(Boolean).join(' · ')

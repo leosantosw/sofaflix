@@ -23,7 +23,7 @@ import { useSimilar } from '../hooks/useSimilar'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
-import { bestFirst, copyLabel } from '../lib/copies'
+import { bestFirst, copyLabel, otherCopies, type CopySwitch } from '../lib/copies'
 import { latestDownload, type Download } from '../lib/downloads'
 import { useBackHandler } from '../navigation/back'
 import { DOWNLOAD_KEY, torrentKey } from '../navigation/focusKeys'
@@ -34,18 +34,20 @@ const COPIES_KEY = 'more-copies'
 
 interface Props {
   card: WorkCard
+  switching?: CopySwitch
   onPlay: (url: string, info: NowPlaying) => void
   onOpen: (kind: Kind, work: WorkCard) => void
 }
 
-export function MovieScreen({ card, onPlay, onOpen }: Props) {
+export function MovieScreen({ card, switching, onPlay, onOpen }: Props) {
   const { id } = card
   const { work, error, retry } = useWork('movie', id)
+  const copies = useMemo(() => bestFirst(work?.torrents ?? []), [work])
   const similar = useSimilar('movie', id)
   const cast = useMovieCast(id)
   const { ref: content, style: lift, reveal } = useLift()
   const { resume, forget } = useResumeEntry('movie', id)
-  const [choosing, setChoosing] = useState(false)
+  const [choosing, setChoosing] = useState(Boolean(switching))
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
   const stream = useStream({ kind: 'movie', workId: id }, ({ url, file, subtitles }) => {
     const pick = chosen.current
@@ -57,6 +59,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
       startAt: pick.startAt,
       size: file?.size,
       subtitles,
+      otherCopies: otherCopies(copies, pick.hash),
       resume: { kind: 'movie', workId: id, title: work.title, poster: work.poster, backdrop: work.backdrop, logo: work.logo, hash: pick.hash, season: null, episode: null, label: subtitle },
     })
   })
@@ -64,12 +67,11 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const { ref, focusKey } = useFocusable({ focusKey: 'movie' })
   const overlayOpen = stream.state.phase !== 'idle'
   const download = useDownload('movie', id, overlayOpen)
-  const copies = useMemo(() => bestFirst(work?.torrents ?? []), [work])
   const openSimilar = useCallback((other: WorkCard) => onOpen('movie', other), [onOpen])
 
-  function play(torrent: Torrent, from: string) {
+  function play(torrent: Torrent, from: string, startAt = 0) {
     if (!torrent.infohash) return
-    chosen.current = { hash: torrent.infohash, resolution: torrent.resolution, startAt: 0 }
+    chosen.current = { hash: torrent.infohash, resolution: torrent.resolution, startAt }
     returnFocus.current = from
     stream.start(torrent.infohash)
   }
@@ -151,7 +153,14 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
           </div>
         </div>
 
-        {choosing && <CopiesPanel title={(work ?? card).title} copies={copies} onSelect={(torrent) => play(torrent, torrentKey(torrent.id))} onClose={closeCopies} />}
+        {work && choosing && (
+          <CopiesPanel
+            title={work.title}
+            copies={switching?.copies ?? copies}
+            onSelect={(torrent) => play(torrent, torrentKey(torrent.id), switching?.startAt)}
+            onClose={closeCopies}
+          />
+        )}
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { freshStreamUrl } from '../api/debrid'
-import type { SubtitleFile } from '../api/types'
+import type { SubtitleFile, Torrent } from '../api/types'
 import { BackButton } from '../components/BackButton'
 import { LoadingCover } from '../components/LoadingCover'
 import { OpenExternalIcon, PauseIcon, PlayIcon, SpeakerIcon } from '../components/Icons'
+import { MissingSoundDialog } from '../components/player/MissingSoundDialog'
 import { PlaybackFailureNotice } from '../components/player/PlaybackFailureNotice'
 import { PlayerActions } from '../components/player/PlayerActions'
 import { PlayerControls } from '../components/player/PlayerControls'
@@ -13,6 +14,7 @@ import { PointerButton } from '../components/player/PointerButton'
 import { SkipButton } from '../components/player/SkipButton'
 import { useAudioTracks } from '../hooks/player/useAudioTracks'
 import { useFullscreen } from '../hooks/player/useFullscreen'
+import { useMissingSound } from '../hooks/player/useMissingSound'
 import { usePlayerHud } from '../hooks/player/usePlayerHud'
 import { usePlayerKeys } from '../hooks/player/usePlayerKeys'
 import { usePlayerMenu } from '../hooks/player/usePlayerMenu'
@@ -41,6 +43,7 @@ export interface NowPlaying {
   startAt?: number
   size?: number | null
   skipIntro?: boolean
+  otherCopies?: Torrent[]
 }
 
 interface Props extends NowPlaying {
@@ -48,9 +51,10 @@ interface Props extends NowPlaying {
   onReady: () => void
   onExit: () => void
   onNext: (next: EpisodeRef) => void
+  onSwitchCopy: (startAt: number) => void
 }
 
-export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, size, skipIntro = false, onReady, onExit, onNext }: Props) {
+export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, startAt, size, skipIntro = false, otherCopies = [], onReady, onExit, onNext, onSwitchCopy }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const desktop = !isWebOS()
@@ -68,6 +72,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
   const refreshUrl = refresherFor(resume)
   const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, size, onEnded: playNext, refreshUrl })
   const audio = useAudioTracks(ref, url)
+  const sound = useMissingSound(ref, url, toggle)
   const subtitles = useSubtitles(ref, url, files)
   const hud = usePlayerHud(state.playing)
   const fullscreen = useFullscreen(root, desktop)
@@ -86,7 +91,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
   const visible = menu.opened !== 'style' && (hud.visible || !menu.seeking || overControls)
 
   const skip = useSkipOffer(state, resume, hud.visible)
-  const offer = menu.seeking ? skip.offer : null
+  const offer = menu.seeking && !sound.missing ? skip.offer : null
   const countingDown = Boolean(offer) && skip.countingDown
   useBackHandler(skip.dismiss, countingDown)
 
@@ -119,7 +124,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
     if (key === 'ok') toggle()
     else if (key === 'left') jump(-SEEK_S)
     else if (key === 'right') jump(SEEK_S)
-  }, !state.failure)
+  }, !state.failure && !sound.missing)
 
   async function openVlc() {
     const position = ref.current?.currentTime || startAt || 0
@@ -127,6 +132,21 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
     const fresh = await refreshUrl?.().catch(() => null)
     downloadPlaylist({ title: [title, subtitle].filter(Boolean).join(' - '), url: fresh ?? url, startAt: position })
     setVlcOpened((count) => count + 1)
+  }
+
+  function switchCopy() {
+    progress.save()
+    onSwitchCopy(ref.current?.currentTime ?? 0)
+  }
+
+  function continueWithoutSound() {
+    sound.dismiss()
+    toggle()
+  }
+
+  function openSilentInVlc() {
+    sound.dismiss()
+    openVlc()
   }
 
   const labels = {
@@ -189,6 +209,14 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
             </div>
           )}
           <PlayerMenu menu={menu} subtitles={subtitles} audioCount={audio.tracks.length} pointer={desktop} />
+          {sound.missing && (
+            <MissingSoundDialog
+              onSwitch={otherCopies.length ? switchCopy : undefined}
+              onOpenVlc={desktop ? openSilentInVlc : undefined}
+              onContinue={continueWithoutSound}
+              onExit={exit}
+            />
+          )}
           {audio.autoPicked && (
             <PlayerToast key={audio.autoPicked.index} icon={<SpeakerIcon className="h-6 w-6" />} message={`Áudio em ${audio.autoPicked.name}`} />
           )}

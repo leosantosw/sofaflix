@@ -61,6 +61,13 @@ const packsOf = (torrents: Torrent[], season: number) =>
 export const groupSeasons = (torrents: Torrent[]): Season[] =>
   seasonNumbers(torrents).map((season) => ({ season, packs: packsOf(torrents, season), episodes: episodesOf(torrents, season) }))
 
+export function copiesOfEpisode(seasons: Season[], season?: number, episode?: number) {
+  const found = seasons.find((item) => item.season === season)
+  if (!found) return []
+  const own = found.episodes.find((item) => item.episode === episode)?.torrents ?? []
+  return bestFirst([...own, ...found.packs])
+}
+
 function preferredHash(copies: Torrent[], like?: Torrent) {
   const playable = bestFirst(copies)
   const chosen =

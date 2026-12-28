@@ -24,9 +24,9 @@ import { useSeason } from '../hooks/useSeason'
 import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import { progressOf, type ResumeEntry } from '../lib/continueWatching'
-import { bestFirst, copyLabel } from '../lib/copies'
+import { bestFirst, copyLabel, otherCopies, type CopySwitch } from '../lib/copies'
 import { latestDownload, type Download } from '../lib/downloads'
-import { episodeItems, firstOfSeason, groupSeasons, nextEpisode, type EpisodeItem, type EpisodeRef } from '../lib/episodes'
+import { copiesOfEpisode, episodeItems, firstOfSeason, groupSeasons, nextEpisode, type EpisodeItem, type EpisodeRef } from '../lib/episodes'
 import { episodeLabel } from '../lib/format'
 import { useBackHandler } from '../navigation/back'
 import { DOWNLOAD_KEY, episodeKey, torrentKey } from '../navigation/focusKeys'
@@ -35,6 +35,7 @@ import type { NowPlaying } from './PlayerScreen'
 interface Props {
   card: WorkCard
   next?: EpisodeRef
+  switching?: CopySwitch
   onPlay: (url: string, info: NowPlaying) => void
   onInterrupted: () => void
 }
@@ -56,24 +57,33 @@ const COPIES_KEY = 'more-copies'
 interface Choice {
   title: string
   copies: Torrent[]
-  item: EpisodeItem | null
+  target: { season?: number; episode?: number } | null
+  startAt?: number
   returnTo: string
 }
 
+const switchChoice = ({ copies, season, episode, startAt }: CopySwitch, title: string, returnTo: string): Choice => ({
+  title: episode === undefined ? title : `Episódio ${episode}`,
+  copies,
+  target: season === undefined ? null : { season, episode },
+  startAt,
+  returnTo,
+})
+
 const episodeTitle = ({ episode, info }: EpisodeItem) => (episode === null ? 'Temporada completa' : [`Episódio ${episode}`, info?.title].filter(Boolean).join(' · '))
 
-export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Props) {
+export function SeriesScreen({ card, next: autoplay, switching, onPlay, onInterrupted }: Props) {
   const { id } = card
   const { work, error, retry } = useWork('series', id)
   const seasons = useMemo(() => (work ? groupSeasons(work.torrents) : []), [work])
   const { resume, forget } = useResumeEntry('series', id)
   const placed = useRef(false)
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(switching?.season ?? null)
   const playing = useRef<Playing | null>(null)
   const { ref, focusKey } = useFocusable({ focusKey: 'series' })
 
   const [focusedEpisode, setFocusedEpisode] = useState<EpisodeItem | null>(null)
-  const [choice, setChoice] = useState<Choice | null>(null)
+  const [choice, setChoice] = useState<Choice | null>(() => (switching ? switchChoice(switching, card.title, resume ? RESUME_KEY : WATCH_KEY) : null))
 
   const opening = seasons.find((season) => season.season > 0) ?? seasons[0]
   const current = seasons.find((season) => season.season === (selected ?? resume?.season)) ?? opening
@@ -102,6 +112,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
       size: file?.size,
       skipIntro: current.skipIntro,
       subtitles,
+      otherCopies: otherCopies(seasons.length ? copiesOfEpisode(seasons, season, episode) : loose, current.hash),
       resume: {
         kind: 'series',
         workId: id,
@@ -132,12 +143,13 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
       startNext(autoplay)
       return
     }
+    if (switching) return
     setFocus(resume ? RESUME_KEY : first || loose.length ? WATCH_KEY : SAVE_KEY)
-  }, [work, resume, autoplay, first, loose])
+  }, [work, resume, autoplay, switching, first, loose])
 
-  function play(torrent: Torrent, key: string, season?: number, episode?: number) {
+  function play(torrent: Torrent, key: string, season?: number, episode?: number, startAt = 0) {
     if (!torrent.infohash) return
-    playing.current = { focusKey: key, hash: torrent.infohash, season, episode, startAt: 0 }
+    playing.current = { focusKey: key, hash: torrent.infohash, season, episode, startAt }
     const pack = episode === undefined
     stream.start(torrent.infohash, pack ? { season } : { season, episode }, pack)
   }
@@ -153,8 +165,8 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
 
   function playChoice(torrent: Torrent) {
     const key = torrentKey(torrent.id)
-    if (choice?.item) playItem(choice.item, torrent, key)
-    else play(torrent, key, torrent.season ?? undefined, torrent.episode ?? undefined)
+    const target = choice?.target ?? { season: torrent.season ?? undefined, episode: torrent.episode ?? undefined }
+    play(torrent, key, target.season, target.episode, choice?.startAt)
   }
 
   function closeChoice() {
@@ -226,7 +238,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
           icon={<ListIcon className="h-7 w-7" />}
           label="Mais opções"
           detail={`${loose.length} cópias`}
-          onPress={() => setChoice({ title: work.title, copies: loose, item: null, returnTo: COPIES_KEY })}
+          onPress={() => setChoice({ title: work.title, copies: loose, target: null, returnTo: COPIES_KEY })}
         />
       )}
       <SaveButton kind="series" work={work} />
@@ -272,7 +284,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
               </div>
               {shown && (
                 <div className="mt-3">
-                  <VersionsButton copies={shown.copies} onPress={() => setChoice({ title: episodeTitle(shown), copies: shown.copies, item: shown, returnTo: VERSIONS_KEY })} />
+                  <VersionsButton copies={shown.copies} onPress={() => setChoice({ title: episodeTitle(shown), copies: shown.copies, target: { season: current?.season, episode: shown.episode ?? undefined }, returnTo: VERSIONS_KEY })} />
                 </div>
               )}
               {info && info.cast.length > 0 && (
@@ -284,7 +296,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
           )}
         </div>
 
-        {choice && <CopiesPanel title={choice.title} copies={choice.copies} onSelect={playChoice} onClose={closeChoice} />}
+        {work && choice && <CopiesPanel title={choice.title} copies={choice.copies} onSelect={playChoice} onClose={closeChoice} />}
 
         {stream.state.phase !== 'idle' && (
           <StreamOverlay

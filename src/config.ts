@@ -25,6 +25,7 @@ export const EPISODE_MINUTES = 45
 
 export const BUFFER_IDLE_MS = 8000
 export const STUCK_RELOAD_MS = 20000
+export const SOUND_CHECK_S = 2
 export const SKIP_OFFER_MS = 10000
 export const NEXT_COUNTDOWN_MS = 10000
 export const PREPARED_STREAM_MS = 10 * 60 * 1000
