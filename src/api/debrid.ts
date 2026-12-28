@@ -24,7 +24,7 @@ export const streamStatus = (hash: string, want: Want = {}) =>
 
 export async function freshStreamUrl(hash: string, want: Want = {}) {
   const result = await streamStatus(hash, want)
-  if (result.status !== 'ready') throw new Error('o vídeo deixou de estar pronto no TorBox')
+  if (result.status !== 'ready') throw new Error('o vídeo deixou de estar pronto')
   return result.url
 }
 
@@ -32,21 +32,26 @@ export const cancelStream = (hash: string) =>
   request<{ removed: boolean }>(`/api/debrid/torrents/${hash}`, { method: 'DELETE' })
 
 const MESSAGES: Record<string, string> = {
-  not_configured: 'O debrid está desligado no servidor (Configurações → Debrid).',
-  missing_token: 'Falta o token do TorBox no servidor.',
-  provider_auth: 'O TorBox recusou o token cadastrado no servidor.',
-  provider_rate_limit: 'Limite do TorBox atingido. Tente de novo em instantes.',
-  provider_unavailable: 'O TorBox está fora do ar ou lento.',
+  not_configured: 'Os vídeos estão desligados no servidor.',
+  missing_token: 'Falta terminar a configuração do servidor.',
+  provider_auth: 'Falta terminar a configuração do servidor.',
+  provider_rate_limit: 'Muitos pedidos agora. Tente de novo em instantes.',
+  not_found: 'Esse download não existe mais.',
+  private_torrent_gone: 'Essa versão não existe mais. Escolha outra.',
+  private_paused: 'Essa versão está indisponível. Escolha outra.',
+  private_download_blocked: 'Essa versão está indisponível. Escolha outra.',
+  private_login_failed: 'Essa versão está indisponível. Escolha outra.',
 }
 
 const FAILURES: Record<string, string> = {
-  no_video: 'Esse torrent não tem arquivo de vídeo.',
-  episode_not_found: 'Esse pacote não tem o episódio escolhido.',
+  no_video: 'Essa versão não tem vídeo. Escolha outra.',
+  episode_not_found: 'Essa versão não tem o episódio escolhido.',
 }
 
 export function streamErrorMessage(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Algo deu errado ao preparar o vídeo.'
-  return (error.code && MESSAGES[error.code]) || error.message
+  if (error instanceof ApiError && error.status === 0) return 'Sem conexão com o servidor.'
+  const known = error instanceof ApiError && error.code ? MESSAGES[error.code] : null
+  return known ?? 'O vídeo não respondeu. Tente de novo em instantes.'
 }
 
-export const failureMessage = (reason?: string) => FAILURES[reason ?? ''] ?? 'O TorBox não conseguiu baixar esse torrent.'
+export const failureMessage = (reason?: string) => FAILURES[reason ?? ''] ?? 'Não foi possível baixar essa versão. Escolha outra.'

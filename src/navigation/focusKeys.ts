@@ -16,6 +16,7 @@ export const keyboardKey = (name: string) => `keyboard-${name}`
 export const KEYBOARD_EDGE = ['erase', 'f', 'l', 'r', 'x', '4', '0']
 export const genreKey = (id: string) => `genre-${id}`
 export const resultKey = (id: number) => `result-${id}`
+export const DOWNLOAD_KEY = 'download-progress'
 export const torrentKey = (torrentId: number) => `torrent-${torrentId}`
 export const seasonKey = (season: number) => `season-${season}`
 export const episodeKey = (season: number, episode: number | null) => `episode-${season}-${episode ?? 'pack'}`

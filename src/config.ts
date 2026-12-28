@@ -3,6 +3,8 @@ export const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 export const STREAM_POLL_MS = 5000
 export const STREAM_POLL_FAILURES = 6
+export const DOWNLOAD_POLL_MS = 10000
+export const DOWNLOAD_KEEP_MS = 7 * 24 * 60 * 60 * 1000
 
 export const RESERVES_S = {
   comfortable: { start: 2, seek: 2, stall: 6 },

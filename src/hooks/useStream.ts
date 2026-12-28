@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cancelStream, failureMessage, isTemporary, requestStreamSpendingRatio, streamErrorMessage, streamStatus, wouldSpendRatio } from '../api/debrid'
 import type { ReadyStream, StreamStatus, VideoFile, Want } from '../api/types'
 import { STREAM_POLL_FAILURES, STREAM_POLL_MS } from '../config'
+import { forgetDownload, rememberDownload, type Download, type Owner } from '../lib/downloads'
 import { openStream } from '../lib/preparedStream'
 
 export type StreamState =
@@ -27,7 +28,7 @@ const choosable = (files: VideoFile[] = [], season?: number) => {
   return inSeason.length ? inSeason : known
 }
 
-export function useStream(onReady: (stream: ReadyStream) => void) {
+export function useStream(owner: Owner, onReady: (stream: ReadyStream) => void) {
   const [state, setState] = useState<StreamState>({ phase: 'idle' })
   const active = useRef<Request | null>(null)
   const run = useRef(0)
@@ -39,6 +40,7 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
   })
 
   function settle(result: StreamStatus, request: Request, id: number) {
+    if (result.status !== 'downloading') forgetDownload(request.hash, request.want)
     if (result.status === 'ready') {
       const files = choosable(result.files, request.want.season)
       if (request.pick && files.length > 1) return setState({ phase: 'choosing', files })
@@ -46,6 +48,7 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
       return readyRef.current(result)
     }
     if (result.status === 'downloading') {
+      rememberDownload({ kind: owner.kind, workId: owner.workId, ...request })
       setState({ phase: 'downloading', progress: result.progress, eta: result.eta })
       return poll(id, request)
     }
@@ -63,6 +66,7 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
       (error) => {
         if (id !== run.current) return
         if (failures !== null && failures + 1 < STREAM_POLL_FAILURES && isTemporary(error)) return poll(id, request, failures + 1)
+        if (!isTemporary(error)) forgetDownload(request.hash, request.want)
         setState(wouldSpendRatio(error) ? { phase: 'confirming', hash: request.hash } : { phase: 'failed', message: streamErrorMessage(error) })
       },
     )
@@ -78,6 +82,10 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
 
   function start(hash: string, want: Want = {}, pick = false) {
     begin({ hash, want, pick }, (request) => openStream(request.hash, request.want))
+  }
+
+  function watchDownload({ hash, want, pick }: Download) {
+    begin({ hash, want, pick }, (request) => streamStatus(request.hash, request.want))
   }
 
   function choose(file: VideoFile) {
@@ -97,12 +105,14 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
   }
 
   function cancelDownload() {
-    const hash = active.current?.hash
+    const request = active.current
     close()
-    if (hash) cancelStream(hash).catch(() => undefined)
+    if (!request) return
+    forgetDownload(request.hash, request.want)
+    cancelStream(request.hash).catch(() => undefined)
   }
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  return { state, start, choose, confirmRatio, close, cancelDownload }
+  return { state, start, watchDownload, choose, confirmRatio, close, cancelDownload }
 }

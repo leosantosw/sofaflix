@@ -7,7 +7,7 @@ import { CastRow } from '../components/CastRow'
 import { CopiesPanel } from '../components/CopiesPanel'
 import { DetailInfo } from '../components/DetailInfo'
 import { EpisodeStrip } from '../components/EpisodeStrip'
-import { ListIcon, PlayIcon } from '../components/Icons'
+import { DownloadIcon, ListIcon, PlayIcon } from '../components/Icons'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
@@ -17,6 +17,7 @@ import { StreamOverlay } from '../components/StreamOverlay'
 import { SAVE_KEY, SaveButton } from '../components/SaveButton'
 import { TrailerButton } from '../components/TrailerButton'
 import { VERSIONS_KEY, VersionsButton } from '../components/VersionsButton'
+import { useDownload } from '../hooks/useDownload'
 import { useLift } from '../hooks/useLift'
 import { useResumeEntry } from '../hooks/useResumeEntry'
 import { useSeason } from '../hooks/useSeason'
@@ -24,10 +25,11 @@ import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import { progressOf, type ResumeEntry } from '../lib/continueWatching'
 import { bestFirst, copyLabel } from '../lib/copies'
+import { latestDownload, type Download } from '../lib/downloads'
 import { episodeItems, firstOfSeason, groupSeasons, nextEpisode, type EpisodeItem, type EpisodeRef } from '../lib/episodes'
 import { episodeLabel } from '../lib/format'
 import { useBackHandler } from '../navigation/back'
-import { episodeKey, torrentKey } from '../navigation/focusKeys'
+import { DOWNLOAD_KEY, episodeKey, torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
 
 interface Props {
@@ -84,7 +86,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
   const loose = useMemo(() => (work && !seasons.length ? bestFirst(work.torrents) : []), [work, seasons])
   const first = useMemo(() => opening && firstOfSeason(opening), [opening])
 
-  const stream = useStream(({ url, file, files, subtitles }) => {
+  const stream = useStream({ kind: 'series', workId: id }, ({ url, file, files, subtitles }) => {
     const current = playing.current
     if (!work || !current) return
     const season = present(file?.season) ?? current.season
@@ -116,6 +118,7 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
     })
   })
   const overlayOpen = stream.state.phase !== 'idle'
+  const download = useDownload('series', id, overlayOpen)
 
   const startNext = useEffectEvent((episode: EpisodeRef) => {
     playing.current = { focusKey: RESUME_KEY, ...episode, startAt: 0, skipIntro: true }
@@ -166,6 +169,11 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
     stream.start(entry.hash, { season, episode })
   }
 
+  function watchDownload(entry: Download) {
+    playing.current = { focusKey: DOWNLOAD_KEY, hash: entry.hash, ...entry.want, startAt: 0 }
+    stream.watchDownload(entry)
+  }
+
   function forgetResume() {
     forget()
     setFocus(SAVE_KEY)
@@ -174,7 +182,8 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
   function closeOverlay(action: () => void) {
     action()
     onInterrupted()
-    if (playing.current) setFocus(playing.current.focusKey)
+    const vanished = playing.current?.focusKey === DOWNLOAD_KEY && !latestDownload({ kind: 'series', workId: id })
+    if (playing.current) setFocus(vanished ? SAVE_KEY : playing.current.focusKey)
   }
 
   const interrupted = Boolean(error) || (overlayOpen && stream.state.phase !== 'loading')
@@ -200,6 +209,15 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
           detail={copyLabel(loose[0])}
           primary
           onPress={() => play(loose[0], WATCH_KEY, loose[0].season ?? undefined, loose[0].episode ?? undefined)}
+        />
+      )}
+      {download && (
+        <ActionButton
+          focusKey={DOWNLOAD_KEY}
+          icon={<DownloadIcon className="h-7 w-7" />}
+          label={download.label}
+          detail={[episodeLabel(download.want.season, download.want.episode), download.detail].filter(Boolean).join(' · ')}
+          onPress={() => watchDownload(download)}
         />
       )}
       {loose.length > 1 && (

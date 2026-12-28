@@ -140,7 +140,7 @@ mesma. O endereço e o token entram no app na hora do build: mudou, gere o
 | Buscar | teclado e gêneros, do lançamento mais recente ao mais antigo. O ícone de download na capa marca o que precisa baixar antes |
 | Filme | sinopse, nota e gêneros; *Assistir* toca a melhor cópia (em cache, depois dublada ou dual áudio, depois a que cabe na conexão), *Mais opções* lista todas e, abaixo, vêm o elenco e *Mais como este*, com filmes parecidos |
 | Série | botões em linha, abas por temporada e os episódios em cartões com foto, nome e duração. OK toca a melhor cópia (na hora, dublada, que cabe na conexão) e, com mais de uma, *N versões* abre a lista para trocar. Pacote de temporada vira os episódios já lançados; sem a lista da TMDB, fica o cartão *Temporada completa*. Abaixo, ▼ mostra o elenco |
-| Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina. Só pede confirmação se for gastar ratio (tracker privado, fora do cache e sem freeleech) |
+| Assistir | pede o vídeo ao debrid do servidor. Em cache, abre na hora; se não, mostra o download e abre sozinho quando termina. Em segundo plano, o título ganha o botão *Ver progresso*, com a porcentagem. Só pede confirmação se for gastar ratio (tracker privado, fora do cache e sem freeleech) |
 | Trailer | botão *Trailer* no detalhe: toca o vídeo do YouTube dentro do app, com os mesmos controles do player |
 | Player | OK pausa, ◀ ▶ voltam/avançam 10 s, ▼ leva aos botões de legenda, áudio e ajustes da legenda, Voltar sai. Em série, *Pular abertura* e, nos créditos, *Próximo episódio*, que começa sozinho em 10 s (Voltar cancela) |
 

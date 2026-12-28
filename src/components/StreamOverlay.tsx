@@ -2,9 +2,10 @@ import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-naviga
 import { useEffect } from 'react'
 import type { Torrent, VideoFile } from '../api/types'
 import type { ActiveStream } from '../hooks/useStream'
-import { episodeLabel, eta, formatBytes } from '../lib/format'
+import { episodeLabel, formatBytes } from '../lib/format'
 import { fileKey } from '../navigation/focusKeys'
 import { revealForKeys } from '../navigation/inputMode'
+import { DownloadProgress } from './DownloadProgress'
 import { FocusButton } from './FocusButton'
 import { LoadingCover, type CoverWork } from './LoadingCover'
 
@@ -73,35 +74,24 @@ export function StreamOverlay({ work, state, torrents, onClose, onCancelDownload
     )
   }
 
+  if (state.phase === 'downloading') {
+    return (
+      <FocusContext.Provider value={focusKey}>
+        <div ref={ref} className="absolute inset-0 z-40">
+          <DownloadProgress work={work} progress={state.progress} remaining={state.eta} onClose={onClose} onCancel={onCancelDownload} />
+        </div>
+      </FocusContext.Provider>
+    )
+  }
+
   return (
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} className="absolute inset-0 z-40 flex items-center justify-center bg-zinc-950/85">
         <div className="flex max-h-[85vh] w-[56rem] flex-col rounded-3xl bg-zinc-900 p-12 text-center shadow-2xl ring-1 ring-zinc-800">
-          {state.phase === 'downloading' && (
-            <>
-              <p className="text-3xl font-semibold">Baixando no TorBox</p>
-              <p className="mt-3 text-xl text-zinc-400">
-                Não estava em cache. O vídeo abre sozinho quando terminar{eta(state.eta) ? ` — ${eta(state.eta)}` : ''}.
-              </p>
-              <div className="mt-10 h-4 overflow-hidden rounded-full bg-zinc-800">
-                <div className="h-full rounded-full bg-brand transition-all duration-700" style={{ width: `${state.progress}%` }} />
-              </div>
-              <p className="mt-3 text-2xl font-semibold tabular-nums">{state.progress}%</p>
-              <div className="mt-10 flex justify-center gap-4">
-                <FocusButton autoFocus variant="secondary" onPress={onClose}>
-                  Continuar em segundo plano
-                </FocusButton>
-                <FocusButton variant="secondary" onPress={onCancelDownload}>
-                  Cancelar download
-                </FocusButton>
-              </div>
-            </>
-          )}
-
           {state.phase === 'choosing' && (
             <>
               <p className="text-3xl font-semibold">Escolha o episódio</p>
-              <p className="mt-3 text-xl text-zinc-400">Esse torrent é um pacote com {state.files.length} episódios.</p>
+              <p className="mt-3 text-xl text-zinc-400">São {state.files.length} episódios.</p>
               <div className="no-scrollbar mt-8 flex min-h-0 flex-col gap-2 overflow-y-auto">
                 {state.files.map((file, index) => (
                   <FileRow key={file.id} file={file} autoFocus={index === 0} onChoose={onChoose} />
@@ -125,8 +115,8 @@ export function StreamOverlay({ work, state, torrents, onClose, onCancelDownload
 
           {state.phase === 'queued' && (
             <>
-              <p className="text-3xl font-semibold">Na fila do TorBox</p>
-              <p className="mt-3 text-xl text-zinc-400">Todas as vagas de download estão ocupadas. Tente de novo mais tarde.</p>
+              <p className="text-3xl font-semibold">Na fila</p>
+              <p className="mt-3 text-xl text-zinc-400">Há muitos downloads agora. Tente de novo mais tarde.</p>
               <FocusButton autoFocus onPress={onClose} className="mx-auto mt-10">
                 Voltar
               </FocusButton>

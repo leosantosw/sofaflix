@@ -6,7 +6,7 @@ import { Backdrop } from '../components/Backdrop'
 import { CastRow } from '../components/CastRow'
 import { CopiesPanel } from '../components/CopiesPanel'
 import { DetailInfo } from '../components/DetailInfo'
-import { ListIcon, PlayIcon } from '../components/Icons'
+import { DownloadIcon, ListIcon, PlayIcon } from '../components/Icons'
 import { Message } from '../components/Message'
 import { ForgetResumeButton, RESTART_KEY, ResumeActions } from '../components/ResumeActions'
 import { RESUME_KEY } from '../components/ResumeButton'
@@ -15,6 +15,7 @@ import { SimilarRow } from '../components/SimilarRow'
 import { ActionsSkeleton, CastSkeleton } from '../components/Skeletons'
 import { StreamOverlay } from '../components/StreamOverlay'
 import { TrailerButton } from '../components/TrailerButton'
+import { useDownload } from '../hooks/useDownload'
 import { useLift } from '../hooks/useLift'
 import { useMovieCast } from '../hooks/useMovieCast'
 import { useResumeEntry } from '../hooks/useResumeEntry'
@@ -23,8 +24,9 @@ import { useStream } from '../hooks/useStream'
 import { useWork } from '../hooks/useWork'
 import type { ResumeEntry } from '../lib/continueWatching'
 import { bestFirst, copyLabel } from '../lib/copies'
+import { latestDownload, type Download } from '../lib/downloads'
 import { useBackHandler } from '../navigation/back'
-import { torrentKey } from '../navigation/focusKeys'
+import { DOWNLOAD_KEY, torrentKey } from '../navigation/focusKeys'
 import type { NowPlaying } from './PlayerScreen'
 
 const WATCH_KEY = 'watch'
@@ -45,7 +47,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const { resume, forget } = useResumeEntry('movie', id)
   const [choosing, setChoosing] = useState(false)
   const chosen = useRef<{ hash: string; resolution: string | null; startAt: number } | null>(null)
-  const stream = useStream(({ url, file, subtitles }) => {
+  const stream = useStream({ kind: 'movie', workId: id }, ({ url, file, subtitles }) => {
     const pick = chosen.current
     if (!work || !pick) return
     const subtitle = [work.year, pick.resolution].filter(Boolean).join(' · ') || null
@@ -61,6 +63,7 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
   const returnFocus = useRef<string | null>(null)
   const { ref, focusKey } = useFocusable({ focusKey: 'movie' })
   const overlayOpen = stream.state.phase !== 'idle'
+  const download = useDownload('movie', id, overlayOpen)
   const copies = useMemo(() => bestFirst(work?.torrents ?? []), [work])
   const openSimilar = useCallback((other: WorkCard) => onOpen('movie', other), [onOpen])
 
@@ -78,6 +81,13 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
     stream.start(entry.hash)
   }
 
+  function watchDownload(entry: Download) {
+    const torrent = work?.torrents.find((item) => item.infohash?.toLowerCase() === entry.hash.toLowerCase())
+    chosen.current = { hash: entry.hash, resolution: torrent?.resolution ?? null, startAt: 0 }
+    returnFocus.current = DOWNLOAD_KEY
+    stream.watchDownload(entry)
+  }
+
   function forgetResume() {
     forget()
     setFocus(SAVE_KEY)
@@ -90,7 +100,8 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
 
   function closeOverlay(action: () => void) {
     action()
-    if (returnFocus.current) setFocus(returnFocus.current)
+    const vanished = returnFocus.current === DOWNLOAD_KEY && !latestDownload({ kind: 'movie', workId: id })
+    if (returnFocus.current) setFocus(vanished ? SAVE_KEY : returnFocus.current)
   }
 
   useBackHandler(() => closeOverlay(stream.close), overlayOpen)
@@ -105,6 +116,9 @@ export function MovieScreen({ card, onPlay, onOpen }: Props) {
       {resume && <ResumeActions entry={resume} autoFocus onResume={() => continueFrom(resume)} onRestart={() => continueFrom(resume, true)} />}
       {!resume && best && (
         <ActionButton focusKey={WATCH_KEY} icon={<PlayIcon className="h-7 w-7" />} label="Assistir" detail={copyLabel(best)} primary autoFocus onPress={() => play(best, WATCH_KEY)} />
+      )}
+      {download && (
+        <ActionButton focusKey={DOWNLOAD_KEY} icon={<DownloadIcon className="h-7 w-7" />} label={download.label} detail={download.detail} onPress={() => watchDownload(download)} />
       )}
       {copies.length > 1 && (
         <ActionButton focusKey={COPIES_KEY} icon={<ListIcon className="h-7 w-7" />} label="Mais opções" detail={`${copies.length} cópias`} onPress={() => setChoosing(true)} />
