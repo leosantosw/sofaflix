@@ -272,9 +272,11 @@ export function SeriesScreen({ card, next: autoplay, onPlay, onInterrupted }: Pr
           <StreamOverlay
             work={work ?? card}
             state={stream.state}
+            torrents={work?.torrents ?? []}
             onClose={() => closeOverlay(stream.close)}
             onCancelDownload={() => closeOverlay(stream.cancelDownload)}
             onChoose={stream.choose}
+            onConfirmRatio={stream.confirmRatio}
           />
         )}
       </div>

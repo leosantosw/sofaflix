@@ -1,14 +1,13 @@
 import type { Kind } from '../api/types'
 
 export const posterKey = (kind: Kind, categoryId: string, workId: number) => `poster-${kind}-${categoryId}-${workId}`
-export type Section = Kind | 'demand' | 'search' | 'saved'
+export type Section = Kind | 'search' | 'saved'
 
 export const menuKey = (section: Section) => `menu-${section}`
 
 const CONTENT_KEYS: Partial<Record<Section, string>> = {
   movie: 'home-content',
   series: 'home-content',
-  demand: 'results',
   saved: 'results',
 }
 

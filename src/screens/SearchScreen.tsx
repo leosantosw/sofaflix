@@ -22,7 +22,7 @@ function headline(query: SearchQuery, genres: SearchGenre[]) {
   const genre = genres.find((item) => item.id === query.genre)?.title
   if (text) return { eyebrow: genre ? `Em ${genre}` : 'Resultados para', title: `“${text}”` }
   if (genre) return { eyebrow: 'Gênero', title: genre }
-  return { eyebrow: 'Descubra', title: 'Mais populares' }
+  return { eyebrow: 'Descubra', title: 'Lançamentos' }
 }
 
 const middleOf = (element: Element) => {

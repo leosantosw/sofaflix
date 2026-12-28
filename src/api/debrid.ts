@@ -12,6 +12,11 @@ const query = (want: Want) => {
 export const requestStream = (hash: string, want: Want = {}) =>
   request<StreamStatus>('/api/debrid/torrents', { method: 'POST', body: { hash, ...want } })
 
+export const requestStreamSpendingRatio = (hash: string, want: Want = {}) =>
+  request<StreamStatus>('/api/debrid/torrents', { method: 'POST', body: { hash, ...want, spendRatio: true } })
+
+export const wouldSpendRatio = (error: unknown) => error instanceof ApiError && error.code === 'private_not_freeleech'
+
 export const streamStatus = (hash: string, want: Want = {}) =>
   request<StreamStatus>(`/api/debrid/torrents/${hash}${query(want)}`)
 

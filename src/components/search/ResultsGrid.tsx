@@ -68,6 +68,7 @@ export function ResultsGrid({ results, initialIndex, onSelect, onFocusItem, onNe
                 index={index}
                 size="large"
                 badge={work.type === 'series' ? 'Série' : undefined}
+                needsDownload={work.cached === false}
                 focusKey={resultKey(work.id)}
                 onSelect={onSelect}
                 onFocused={onFocused}

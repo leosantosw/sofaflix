@@ -1,6 +1,7 @@
 import { useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { memo } from 'react'
 import type { WorkCard } from '../api/types'
+import { DownloadIcon } from './Icons'
 
 interface Props<T extends WorkCard> {
   work: T
@@ -9,12 +10,13 @@ interface Props<T extends WorkCard> {
   size?: 'row' | 'large'
   badge?: string
   progress?: number
+  needsDownload?: boolean
   onSelect: (work: T) => void
   onFocused: (index: number, work: T) => void
   onArrow?: (direction: string, element: HTMLElement) => boolean
 }
 
-function PosterCardBase<T extends WorkCard>({ work, index, focusKey, size = 'row', badge, progress, onSelect, onFocused, onArrow }: Props<T>) {
+function PosterCardBase<T extends WorkCard>({ work, index, focusKey, size = 'row', badge, progress, needsDownload = false, onSelect, onFocused, onArrow }: Props<T>) {
   const { ref, focused, focusSelf } = useFocusable({
     focusKey,
     onEnterPress: () => onSelect(work),
@@ -40,6 +42,15 @@ function PosterCardBase<T extends WorkCard>({ work, index, focusKey, size = 'row
       {badge && (
         <span className="absolute left-2 top-2 rounded-md bg-zinc-950/80 px-2 py-0.5 text-lg font-bold uppercase tracking-wider text-zinc-100">
           {badge}
+        </span>
+      )}
+      {needsDownload && (
+        <span
+          role="img"
+          aria-label="Precisa baixar"
+          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-950/80 text-zinc-100"
+        >
+          <DownloadIcon className="h-5 w-5" />
         </span>
       )}
       {progress !== undefined && (

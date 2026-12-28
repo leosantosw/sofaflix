@@ -21,6 +21,7 @@ export interface WorkPage {
 
 export interface SearchResult extends WorkCard {
   type: Kind
+  cached?: boolean | null
 }
 
 export interface SearchPage {

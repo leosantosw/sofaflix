@@ -2,7 +2,7 @@ import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-naviga
 import { useState, type ComponentType } from 'react'
 import { usePointerMode } from '../hooks/useInputMode'
 import { menuKey, type Section } from '../navigation/focusKeys'
-import { BookmarkIcon, DownloadIcon, FilmIcon, SearchIcon, TvIcon } from './Icons'
+import { BookmarkIcon, FilmIcon, SearchIcon, TvIcon } from './Icons'
 
 type Item = { section: Section; label: string; Icon: ComponentType<{ className?: string }> }
 
@@ -12,7 +12,6 @@ const ITEMS: Item[] = [
   { section: 'movie', label: 'Filmes', Icon: FilmIcon },
   { section: 'series', label: 'Séries', Icon: TvIcon },
   { section: 'search', label: 'Buscar', Icon: SearchIcon },
-  { section: 'demand', label: 'Baixar', Icon: DownloadIcon },
 ]
 
 interface ItemProps {
@@ -60,12 +59,11 @@ function MenuItem({ section, label, Icon, active, expanded, pointer, onSelect, o
 
 interface Props {
   section: Section
-  sections: Section[]
   onSelect: (section: Section) => void
   onExitRight?: () => void
 }
 
-export function SideMenu({ section, sections, onSelect, onExitRight }: Props) {
+export function SideMenu({ section, onSelect, onExitRight }: Props) {
   const { ref, focusKey, hasFocusedChild } = useFocusable({
     focusKey: 'menu',
     trackChildren: true,
@@ -99,7 +97,7 @@ export function SideMenu({ section, sections, onSelect, onExitRight }: Props) {
             onExitRight={onExitRight}
           />
         </div>
-        {ITEMS.filter((item) => sections.includes(item.section)).map((item) => (
+        {ITEMS.map((item) => (
           <MenuItem
             key={item.section}
             {...item}

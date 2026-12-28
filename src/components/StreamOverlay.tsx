@@ -1,6 +1,6 @@
 import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-navigation'
 import { useEffect } from 'react'
-import type { VideoFile } from '../api/types'
+import type { Torrent, VideoFile } from '../api/types'
 import type { ActiveStream } from '../hooks/useStream'
 import { episodeLabel, eta, formatBytes } from '../lib/format'
 import { fileKey } from '../navigation/focusKeys'
@@ -45,12 +45,17 @@ function FileRow({ file, autoFocus, onChoose }: FileProps) {
 interface Props {
   work: CoverWork
   state: ActiveStream
+  torrents: Torrent[]
   onClose: () => void
   onCancelDownload: () => void
   onChoose: (file: VideoFile) => void
+  onConfirmRatio: () => void
 }
 
-export function StreamOverlay({ work, state, onClose, onCancelDownload, onChoose }: Props) {
+const sizeOf = (torrents: Torrent[], hash: string) =>
+  torrents.find((torrent) => torrent.infohash?.toLowerCase() === hash.toLowerCase())?.size ?? null
+
+export function StreamOverlay({ work, state, torrents, onClose, onCancelDownload, onChoose, onConfirmRatio }: Props) {
   const loading = state.phase === 'loading'
   const { ref, focusKey, focusSelf } = useFocusable({ focusKey: 'stream-overlay', isFocusBoundary: true, onArrowPress: () => !loading })
 
@@ -101,6 +106,19 @@ export function StreamOverlay({ work, state, onClose, onCancelDownload, onChoose
                 {state.files.map((file, index) => (
                   <FileRow key={file.id} file={file} autoFocus={index === 0} onChoose={onChoose} />
                 ))}
+              </div>
+            </>
+          )}
+
+          {state.phase === 'confirming' && (
+            <>
+              <p className="text-3xl font-semibold">Tem certeza?</p>
+              <p className="mt-3 text-xl text-zinc-400">Não é freeleech: baixar gasta {sizeOf(torrents, state.hash) ?? 'parte'} do seu ratio.</p>
+              <div className="mt-10 flex justify-center gap-4">
+                <FocusButton autoFocus variant="secondary" onPress={onClose}>
+                  Cancelar
+                </FocusButton>
+                <FocusButton onPress={onConfirmRatio}>Baixar</FocusButton>
               </div>
             </>
           )}

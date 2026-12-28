@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { cancelStream, failureMessage, streamErrorMessage, streamStatus } from '../api/debrid'
+import { cancelStream, failureMessage, requestStreamSpendingRatio, streamErrorMessage, streamStatus, wouldSpendRatio } from '../api/debrid'
 import type { ReadyStream, StreamStatus, VideoFile, Want } from '../api/types'
 import { STREAM_POLL_MS } from '../config'
 import { openStream } from '../lib/preparedStream'
@@ -10,6 +10,7 @@ export type StreamState =
   | { phase: 'downloading'; progress: number; eta: number | null }
   | { phase: 'queued' }
   | { phase: 'choosing'; files: VideoFile[] }
+  | { phase: 'confirming'; hash: string }
   | { phase: 'failed'; message: string }
 
 export type ActiveStream = Exclude<StreamState, { phase: 'idle' }>
@@ -56,7 +57,10 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
   function follow(id: number, request: Request, call: Promise<StreamStatus>) {
     call.then(
       (result) => id === run.current && settle(result, request, id),
-      (error) => id === run.current && setState({ phase: 'failed', message: streamErrorMessage(error) }),
+      (error) => {
+        if (id !== run.current) return
+        setState(wouldSpendRatio(error) ? { phase: 'confirming', hash: request.hash } : { phase: 'failed', message: streamErrorMessage(error) })
+      },
     )
   }
 
@@ -78,6 +82,10 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
     begin({ hash: active.current.hash, want, pick: false }, (request) => streamStatus(request.hash, request.want))
   }
 
+  function confirmRatio() {
+    if (active.current) begin(active.current, (request) => requestStreamSpendingRatio(request.hash, request.want))
+  }
+
   function close() {
     window.clearTimeout(timer.current)
     run.current++
@@ -92,5 +100,5 @@ export function useStream(onReady: (stream: ReadyStream) => void) {
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  return { state, start, choose, close, cancelDownload }
+  return { state, start, choose, confirmRatio, close, cancelDownload }
 }

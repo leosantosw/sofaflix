@@ -18,9 +18,7 @@ import { preloadImage } from '../lib/preloadImage'
 import { HERO_OVERVIEW_REM, isRowMounted, listShift, NEXT_ROW_PEEK_REM, remToPx, ROW_HEIGHT_REM } from '../lib/layout'
 import { contentKey, menuKey, posterKey, type Section } from '../navigation/focusKeys'
 import { recall, remember, rememberResult, type FocusMemory } from '../navigation/homeMemory'
-import type { OnDemand } from '../hooks/useOnDemand'
 import type { Search } from '../hooks/useSearch'
-import { OnDemandScreen } from './OnDemandScreen'
 import { SavedScreen } from './SavedScreen'
 import { SearchScreen } from './SearchScreen'
 
@@ -183,15 +181,13 @@ function HomeContent({ kind, catalog, onOpen }: ContentProps) {
 
 interface Props {
   section: Section
-  sections: Section[]
   catalog: Catalog
   search: Search
-  onDemand: OnDemand
   onSectionChange: (section: Section) => void
   onOpen: (kind: Kind, work: WorkCard) => void
 }
 
-export function HomeScreen({ section, sections, catalog, search, onDemand, onSectionChange, onOpen }: Props) {
+export function HomeScreen({ section, catalog, search, onSectionChange, onOpen }: Props) {
   const { ref, focusKey } = useFocusable({ focusKey: 'home' })
   const openWork = useCallback((work: WorkCard) => onOpen(catalog.kind, work), [onOpen, catalog.kind])
   const openResult = useCallback((work: SearchResult) => onOpen(work.type, work), [onOpen])
@@ -212,12 +208,10 @@ export function HomeScreen({ section, sections, catalog, search, onDemand, onSec
           <SearchScreen search={search} onOpen={openResult} />
         ) : section === 'saved' ? (
           <SavedScreen onOpen={openResult} />
-        ) : section === 'demand' ? (
-          <OnDemandScreen onDemand={onDemand} onOpen={openResult} />
         ) : (
           <HomeContent key={section} kind={section} catalog={catalog} onOpen={openWork} />
         )}
-        <SideMenu section={section} sections={sections} onSelect={select} onExitRight={exitRight} />
+        <SideMenu section={section} onSelect={select} onExitRight={exitRight} />
       </div>
     </FocusContext.Provider>
   )

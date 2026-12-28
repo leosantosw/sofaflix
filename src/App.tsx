@@ -3,7 +3,6 @@ import type { Kind, WorkCard } from './api/types'
 import { LoadingCover, type CoverWork } from './components/LoadingCover'
 import { ExitDialog } from './components/ExitDialog'
 import { useCatalog } from './hooks/useCatalog'
-import { useOnDemand } from './hooks/useOnDemand'
 import { useSearch } from './hooks/useSearch'
 import { useServerCache } from './hooks/useServerCache'
 import type { EpisodeRef } from './lib/episodes'
@@ -25,12 +24,9 @@ const played = (route: Route): Route => (route.screen === 'detail' ? { ...route,
 export default function App() {
   const [section, setSection] = useState<Section>('movie')
   const splitsByCache = useServerCache()
-  const instantOnly = splitsByCache === true
   const movies = useCatalog('movie', section === 'movie', splitsByCache)
   const series = useCatalog('series', section === 'series', splitsByCache)
-  const onDemand = useOnDemand(instantOnly && section === 'demand')
   const search = useSearch(section === 'search')
-  const sections: Section[] = instantOnly ? ['movie', 'series', 'demand', 'search'] : ['movie', 'series', 'search']
   const [stack, setStack] = useState<Route[]>([{ screen: 'home' }])
   const [exiting, setExiting] = useState(false)
   const [cover, setCover] = useState<{ work: CoverWork; leaving: boolean } | null>(null)
@@ -91,8 +87,6 @@ export default function App() {
           section={section}
           catalog={section === 'series' ? series : movies}
           search={search}
-          onDemand={onDemand}
-          sections={sections}
           onSectionChange={setSection}
           onOpen={open}
         />
