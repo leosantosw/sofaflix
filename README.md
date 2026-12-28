@@ -94,8 +94,9 @@ npm run dev              # http://localhost:5173
 > nem a pasta `dist/`: quem tiver um dos dois consegue ler o seu token.
 
 No computador, setas, Enter e Esc fazem o papel do controle. O navegador não toca
-MKV, HEVC nem áudio AC3, que são a maioria dos vídeos: para testar o player de
-verdade, use a TV.
+vários formatos comuns, como HEVC e áudio Dolby ou DTS: o vídeo falha ou fica mudo.
+Nesse caso, use **Abrir no VLC**, no player: baixa um `.m3u` que continua de onde você
+parou. O link dentro dele é temporário; não compartilhe o arquivo.
 
 ### 3. Na TV
 

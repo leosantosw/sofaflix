@@ -86,6 +86,15 @@ export function ExitFullscreenIcon({ className = 'h-6 w-6' }: IconProps) {
   )
 }
 
+export function OpenExternalIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+    </svg>
+  )
+}
+
 export function RestartIcon({ className = 'h-6 w-6' }: IconProps) {
   return (
     <svg {...stroke} className={className}>

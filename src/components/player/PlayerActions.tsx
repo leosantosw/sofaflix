@@ -1,5 +1,5 @@
 import type { PlayerAction, PlayerMenuState } from '../../hooks/player/usePlayerMenu'
-import { EnterFullscreenIcon, ExitFullscreenIcon } from '../Icons'
+import { EnterFullscreenIcon, ExitFullscreenIcon, OpenExternalIcon } from '../Icons'
 import { ActionIcon } from './ActionIcon'
 import { PointerButton } from './PointerButton'
 import { TrackButton } from './TrackButton'
@@ -8,9 +8,10 @@ interface Props {
   menu: PlayerMenuState
   labels: Record<PlayerAction, string>
   fullscreen?: { active: boolean; toggle: () => void }
+  onOpenVlc?: () => void
 }
 
-export function PlayerActions({ menu, labels, fullscreen }: Props) {
+export function PlayerActions({ menu, labels, fullscreen, onOpenVlc }: Props) {
   return (
     <div className="flex items-center gap-4">
       {menu.actions.map((action) => {
@@ -22,6 +23,11 @@ export function PlayerActions({ menu, labels, fullscreen }: Props) {
           </button>
         )
       })}
+      {onOpenVlc && (
+        <PointerButton label="Abrir no VLC" onPress={onOpenVlc}>
+          <OpenExternalIcon className="h-8 w-8" />
+        </PointerButton>
+      )}
       {fullscreen && (
         <PointerButton label={fullscreen.active ? 'Sair da tela cheia' : 'Tela cheia'} onPress={fullscreen.toggle}>
           {fullscreen.active ? <ExitFullscreenIcon className="h-8 w-8" /> : <EnterFullscreenIcon className="h-8 w-8" />}

@@ -3,7 +3,7 @@ import { freshStreamUrl } from '../api/debrid'
 import type { SubtitleFile } from '../api/types'
 import { BackButton } from '../components/BackButton'
 import { LoadingCover } from '../components/LoadingCover'
-import { PauseIcon, PlayIcon, SpeakerIcon } from '../components/Icons'
+import { OpenExternalIcon, PauseIcon, PlayIcon, SpeakerIcon } from '../components/Icons'
 import { PlaybackFailureNotice } from '../components/player/PlaybackFailureNotice'
 import { PlayerActions } from '../components/player/PlayerActions'
 import { PlayerControls } from '../components/player/PlayerControls'
@@ -23,6 +23,7 @@ import { useVideo } from '../hooks/player/useVideo'
 import type { EpisodeRef } from '../lib/episodes'
 import type { ResumeTarget } from '../lib/continueWatching'
 import { prepareStream } from '../lib/preparedStream'
+import { downloadPlaylist } from '../lib/vlc'
 import { isWebOS } from '../lib/webos'
 import { useBackHandler } from '../navigation/back'
 
@@ -64,11 +65,13 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
     progress.finish()
     onNext(next)
   }
-  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, size, onEnded: playNext, refreshUrl: refresherFor(resume) })
+  const refreshUrl = refresherFor(resume)
+  const { state, toggle, jump, seekTo } = useVideo(ref, { url, startAt, size, onEnded: playNext, refreshUrl })
   const audio = useAudioTracks(ref, url)
   const subtitles = useSubtitles(ref, url, files)
   const hud = usePlayerHud(state.playing)
   const fullscreen = useFullscreen(root, desktop)
+  const [vlcOpened, setVlcOpened] = useState(0)
   const [overControls, setOverControls] = useState(false)
   const [cover, setCover] = useState<'shown' | 'leaving' | 'gone'>('shown')
   if (cover === 'shown' && state.playing && !state.loading) setCover('leaving')
@@ -118,6 +121,14 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
     else if (key === 'right') jump(SEEK_S)
   }, !state.failure)
 
+  async function openVlc() {
+    const position = ref.current?.currentTime || startAt || 0
+    ref.current?.pause()
+    const fresh = await refreshUrl?.().catch(() => null)
+    downloadPlaylist({ title: [title, subtitle].filter(Boolean).join(' - '), url: fresh ?? url, startAt: position })
+    setVlcOpened((count) => count + 1)
+  }
+
   const labels = {
     subtitles: subtitles.active?.name ?? 'Legenda',
     audio: audio.active?.name ?? 'Áudio',
@@ -152,7 +163,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
       />
 
       {state.failure ? (
-        <PlaybackFailureNotice failure={state.failure} videoTitle={title} onExit={exit} />
+        <PlaybackFailureNotice failure={state.failure} videoTitle={title} onExit={exit} onOpenVlc={desktop ? openVlc : undefined} />
       ) : (
         <>
           <PlayerControls
@@ -161,7 +172,7 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
             state={state}
             visible={visible}
             seekActive={menu.seeking}
-            actions={<PlayerActions menu={menu} labels={labels} fullscreen={desktop ? fullscreen : undefined} />}
+            actions={<PlayerActions menu={menu} labels={labels} fullscreen={desktop ? fullscreen : undefined} onOpenVlc={desktop ? openVlc : undefined} />}
             pointer={pointer}
           />
           {cover !== 'gone' && (
@@ -182,6 +193,9 @@ export function PlayerScreen({ url, title, subtitle, subtitles: files, resume, s
             <PlayerToast key={audio.autoPicked.index} icon={<SpeakerIcon className="h-6 w-6" />} message={`Áudio em ${audio.autoPicked.name}`} />
           )}
         </>
+      )}
+      {vlcOpened > 0 && (
+        <PlayerToast key={vlcOpened} icon={<OpenExternalIcon className="h-6 w-6" />} message="Abra o arquivo baixado no VLC" />
       )}
     </div>
   )
